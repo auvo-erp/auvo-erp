@@ -12,6 +12,8 @@ Geschichte der Module bis dahin steht in `modules/<modul>/CHANGELOG.md`.
 - Gesichert wird jede Nacht und vor jedem Update, mit Probe-Wiederherstellung. Ein älteres Image startet nicht mit einer
   neueren Datenbank.
 - Betrieb ohne Docker: Der Hinweis „Datenbank auvo_erp_pruefung existiert nicht“ erscheint beim Update nicht mehr.
+- Rechnungen: Fehlt für eine XRechnung der Ansprechpartner, nennt die Meldung jetzt die richtige Stelle in den
+  Einstellungen.
 
 Der bisherige Betrieb mit `install.sh` und `auvo-erp-update` bleibt unverändert.
 

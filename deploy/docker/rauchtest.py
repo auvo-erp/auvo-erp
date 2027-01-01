@@ -142,6 +142,9 @@ def run() -> None:
     check("Firmendaten speichern", status == 200, body)
     status, pdf = call("POST", "/api/document-kinds/rechnungen.rechnung/preview")
     check("Rechnung als PDF", status == 200 and pdf.startswith(b"%PDF"), pdf[:300])
+    contact = {"values": {"einvoice_contact_name": "Erika Muster"}}
+    status, body = call("PUT", "/api/modules/rechnungen/settings", contact)
+    check("Einstellung eines Moduls speichern", status == 200, body)
     for fmt in ("zugferd", "xrechnung"):
         status, body = call("POST", "/api/rechnungen/einvoice/sample", {"format": fmt})
         good = status == 200 and not json.loads(body)["errors"] and json.loads(body)["xml_base64"]

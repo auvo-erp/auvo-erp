@@ -78,10 +78,15 @@ migrate() {
   step "Version $new ist bereit"
 }
 
+# Sichern und Wiederherstellen nie gleichzeitig: wartet, bis der andere Lauf fertig ist
+lock() { exec 9>"$BACKUPS/.sperre"; flock 9; }
+unlock() { exec 9>&-; }
+
 # Sicherung mit Probe-Wiederherstellung wie deploy/production/backup.sh
 backup() {
   local check="${DB}_pruefung" target tmp="$BACKUPS/.unfertig" filled missing tables
   [[ -d "$BACKUPS" && -w "$BACKUPS" ]] || die "$BACKUPS ist nicht beschreibbar"
+  lock
   target="$BACKUPS/$(date +%Y-%m-%d_%H%M%S)"
   rm -rf "$tmp"
   mkdir "$tmp"
@@ -106,6 +111,7 @@ backup() {
   mv "$tmp" "$target"
   find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '20*' -mtime +14 -exec rm -rf {} +
   echo "Sicherung geprüft ($tables Tabellen mit Daten): ${target##*/}, $(du -sh "$target" | cut -f1)"
+  unlock
 }
 
 restore() {
@@ -123,6 +129,7 @@ restore() {
     [[ "$answer" == ja ]] || die "abgebrochen"
   fi
   key="$(grep '^AUVO_SECRET_KEY=' "$source/schluessel.env")"
+  lock
   step "Datenbank ersetzen"
   sql -d postgres -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)"
   sql -d postgres -c "CREATE DATABASE $DB OWNER auvo TEMPLATE template0"

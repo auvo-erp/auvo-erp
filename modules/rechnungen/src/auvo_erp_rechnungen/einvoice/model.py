@@ -331,7 +331,7 @@ def precheck(inp: Inputs, fmt: str) -> list[str]:
         contact = seller_contact(inp)
         if not contact.name:
             errors.append(
-                "XRechnung: Ansprechpartner fehlt (System → Module → E-Rechnung → Einstellungen)"
+                "XRechnung: Ansprechpartner fehlt (Einstellungen → Module → Rechnungen)"
             )
         if not re.search(r"([0-9].*){3,}", contact.phone):
             errors.append("XRechnung: Telefonnummer des Ansprechpartners fehlt")
