@@ -1,0 +1,6 @@
+# Echte Belege nie ins Repository (Testdateien werden in den Tests erzeugt)
+*.pdf
+*.xml
+*.jpg
+*.jpeg
+*.png

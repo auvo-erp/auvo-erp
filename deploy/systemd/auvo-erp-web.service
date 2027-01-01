@@ -1,0 +1,27 @@
+# AuVo ERP – Frontend als Build (vite preview liefert dist/ aus, leitet /api an Port 8000 weiter)
+# Benutzerdienst, Installation siehe docs/entwicklung.md („Dienste“).
+# Kein automatisches Neuladen: nach Änderungen am Frontend `systemctl --user restart auvo-erp-web`
+# (baut neu). Zum Arbeiten mit Neuladen den Dienst stoppen und `npm run dev` starten.
+
+[Unit]
+Description=AuVo ERP Frontend (Build mit vite preview, Port 5173)
+After=auvo-erp-api.service
+# Schlägt der Build fehl, nicht endlos neu bauen
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=%h/auvo-erp/auvo-erp-core/frontend
+# Node aus fnm über den dauerhaften Alias "default" (die Pfade unter /run/user gelten nur je Shell)
+Environment=PATH=%h/.local/share/fnm/aliases/default/bin:/usr/local/bin:/usr/bin:/bin
+# Bei jedem Start neu bauen (rund 1 s). Nur vite build ohne tsc: ein Typfehler soll die Oberfläche
+# nicht abschalten, die Typprüfung läuft mit `npm run build` vor dem Commit und in der CI.
+ExecStartPre=%h/.local/share/fnm/aliases/default/bin/node node_modules/vite/bin/vite.js build --logLevel warn
+# Host, Port 5173 und strictPort stehen in vite.config.ts (preview)
+ExecStart=%h/.local/share/fnm/aliases/default/bin/node node_modules/vite/bin/vite.js preview
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,122 @@
+# Vorlage für Module in einem eigenen Repository (z. B. von Dritten): Backend-Tests mit dem
+# Plugin auvo_erp.testing gegen PostgreSQL und Frontend-Teil im Kern-Frontend gebaut.
+# Beim Kopieren MODULE_ID und PACKAGE anpassen. Im Repository von AuVo ERP läuft diese Datei
+# nicht (dort prüft .github/workflows/ci.yml das Beispielmodul mit).
+name: CI
+
+on:
+  # Nur für Pull Requests (geprüft wird der Stand nach dem Merge) und von Hand; kein Lauf
+  # beim Push auf Branches oder nach dem Merge auf main (spart Actions-Minuten)
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MODULE_ID: hallo
+  PACKAGE: auvo_erp_hallo
+  # Version von AuVo ERP, gegen die getestet wird (Tag oder Branch)
+  CORE_REF: main
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_INITDB_ARGS: --encoding=UTF8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      AUVO_TEST_DATABASE_URL: postgresql+psycopg://auvo_test:auvo_test@localhost:5432/auvo_erp_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: auvo-erp/auvo-erp
+          ref: ${{ env.CORE_REF }}
+          path: _core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Datenbankrollen wie deploy/setup-db-roles.sh
+        run: |
+          psql -v ON_ERROR_STOP=1 -d postgres <<'SQL'
+          CREATE ROLE auvo_app NOLOGIN;
+          CREATE ROLE auvo_test LOGIN PASSWORD 'auvo_test';
+          GRANT auvo_app TO auvo_test WITH INHERIT FALSE, SET TRUE;
+          CREATE DATABASE auvo_erp_test OWNER auvo_test;
+          SQL
+          psql -v ON_ERROR_STOP=1 -d auvo_erp_test -c 'ALTER SCHEMA public OWNER TO auvo_test'
+      # Nur nötig, wenn das Modul Belege erzeugt (core_api.render_document)
+      - name: LibreOffice für die PDF-Erzeugung
+        # apt hängt auf GitHub-Runnern gelegentlich (Spiegel, Paketsperre): jeden Versuch
+        # zeitlich begrenzen und wiederholen, man-Seiten nicht neu indizieren. Ein abgebrochener
+        # Versuch kann dpkg mitten im Entpacken stehen lassen: vor dem nächsten aufräumen.
+        timeout-minutes: 15
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=60"
+          for i in 1 2 3; do
+            sudo timeout -k 10 90 apt-get $APT update -qq \
+              && sudo timeout -k 10 240 apt-get $APT install -y -qq --no-install-recommends \
+                libreoffice-writer-nogui fonts-liberation \
+              && break
+            [ "$i" = 3 ] && exit 1
+            echo "apt fehlgeschlagen (Versuch $i), neuer Versuch in 10 s"
+            sleep 10
+            sudo dpkg --configure -a || true
+          done
+      - run: uv venv
+      - run: uv pip install -e "./_core/backend[test]" -e . ruff
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync pytest -q --tb=short tests
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: auvo-erp/auvo-erp
+          ref: ${{ env.CORE_REF }}
+          path: _core
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      # Wie `auvo-erp modules frontend`: Frontend-Teil in das Kern-Frontend kopieren
+      - run: cp -r "src/$PACKAGE/frontend" "_core/frontend/src/modules/$MODULE_ID"
+      - run: npm ci
+        working-directory: _core/frontend
+      - run: npm run lint
+        working-directory: _core/frontend
+      - run: npm test
+        working-directory: _core/frontend
+      - run: npm run build
+        working-directory: _core/frontend

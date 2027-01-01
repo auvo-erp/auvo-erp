@@ -1,0 +1,25 @@
+# AuVo ERP – Aufräumen nach Fristen, als Eigentümerin der Tabellen (owner.env)
+[Unit]
+Description=AuVo ERP: nach Aufbewahrungsfristen aufräumen
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=auvo-erp
+WorkingDirectory=/var/lib/auvo-erp
+EnvironmentFile=/etc/auvo-erp/auvo-erp.env
+EnvironmentFile=/etc/auvo-erp/owner.env
+ExecStart=/opt/auvo-erp/current/.venv/bin/python -m auvo_erp.cli purge
+# Absicherung: kein Schreiben außer /tmp (eigenes), kein Zugriff auf /home
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

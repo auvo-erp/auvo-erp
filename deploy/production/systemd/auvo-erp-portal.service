@@ -1,0 +1,38 @@
+# AuVo ERP – Kundenportal im Betrieb, läuft nur mit install.sh --portal-domain
+[Unit]
+Description=AuVo ERP Kundenportal
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=auvo-erp
+# Gruppe von nginx: nur sie kommt an den Socket in /run/auvo-erp-portal
+Group=www-data
+RuntimeDirectory=auvo-erp-portal
+RuntimeDirectoryMode=0750
+WorkingDirectory=/var/lib/auvo-erp
+EnvironmentFile=/etc/auvo-erp/auvo-erp.env
+Environment=PYTHONUNBUFFERED=1
+# Eigener Prozess, getrennt vom ERP; enthält nur die Routen des Portals.
+# Den Socket erreicht nur nginx, das X-Forwarded-For selbst setzt: deshalb '*'.
+ExecStart=/opt/auvo-erp/current/.venv/bin/python -m uvicorn auvo_erp.portal:create_app --factory --uds /run/auvo-erp-portal/portal.sock --proxy-headers --forwarded-allow-ips=* --no-server-header
+Restart=always
+RestartSec=3
+# Speichergrenze: Das Portal darf den Rest des Servers nicht lahmlegen
+MemoryMax=512M
+# Absicherung: kein Schreiben außer /tmp (eigenes), kein Zugriff auf /home
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

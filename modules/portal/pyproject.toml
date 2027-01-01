@@ -1,0 +1,32 @@
+[project]
+name = "auvo-erp-portal"
+version = "0.100.1"
+description = "Kundenportal für AuVo ERP: Kunden öffnen einen Vorgang über einen Link und antworten, z. B. Druckfreigabe"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = ["auvo-erp-core==0.100.1"]
+
+[project.entry-points."auvo_erp.modules"]
+portal = "auvo_erp_portal:PortalModul"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auvo_erp_portal"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["auvo_erp_portal"]
+known-third-party = ["auvo_erp", "alembic"]

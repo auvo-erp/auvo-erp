@@ -1,0 +1,7 @@
+[Unit]
+Description=AuVo ERP: Audit-Log und Mail-Archiv nach Aufbewahrungsfristen aufräumen
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/auvo-erp/auvo-erp-core/backend
+ExecStart=%h/.local/bin/uv run --no-sync auvo-erp purge

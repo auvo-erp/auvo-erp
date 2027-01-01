@@ -1,0 +1,17 @@
+# AuVo ERP – Hintergrund-Worker (sendet den Postausgang)
+# Benutzerdienst, Installation siehe docs/entwicklung.md („Dienste“). Kein automatisches Neuladen:
+# nach Codeänderungen am Mailversand `systemctl --user restart auvo-erp-worker`.
+
+[Unit]
+Description=AuVo ERP Worker (Mailversand)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/auvo-erp/auvo-erp-core/backend
+ExecStart=%h/.local/bin/uv run --no-sync auvo-erp worker
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

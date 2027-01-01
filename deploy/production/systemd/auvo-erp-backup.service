@@ -1,0 +1,9 @@
+[Unit]
+Description=AuVo ERP: Sicherung mit Probe-Wiederherstellung
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/auvo-erp/current/deploy/production/backup.sh
+PrivateTmp=true
+ProtectHome=true

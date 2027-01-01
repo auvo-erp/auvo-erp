@@ -1,0 +1,144 @@
+@import "tailwindcss";
+/* Frontend-Teile der Module (von `auvo-erp modules frontend` kopiert) stehen in .gitignore und
+   würden sonst nicht nach Klassen durchsucht. Genau diese Schreibweise: "./modules" oder ein
+   Glob mit ** beachten die .gitignore weiter (Tailwind 4.3). */
+@source "./modules/*/";
+
+/* Design-Tokens „Leitstand“ (Entwurf C+). Alle Komponenten nutzen nur diese Namen,
+   die helle Ansicht darunter tauscht nur die Werte. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Gerade Ecken (seit 0.61): rounded-md usw. gibt es nicht, auch nicht für Module von Dritten */
+  --radius-*: initial;
+
+  --color-bg: #0a1424;
+  --color-rail: #060d19;
+  --color-panel: #0c1729;
+  --color-card: #111d31;
+  --color-card-hover: #15243b;
+  --color-head: #0f1a2c;
+  --color-line: #1e2d45;
+  --color-line-soft: #1a2840;
+
+  --color-text: #eaf0f8;
+  --color-muted: #8fa0b8;
+  --color-faint: #7d8ea8;
+  --color-nav: #b4c1d3;
+  --color-soft: #b4c1d3;
+
+  --color-accent: #1fd5f0;
+  --color-accent-ink: #04202a;
+  --color-accent-bg: #0e2a38;
+  --color-blue: #4db5ff;
+  --color-info-line: #23476e;
+  --color-info-bg: #12233b;
+  --color-info-hover: #163055;
+  --color-good: #19c37d;
+  --color-good-text: #4fdca0;
+  --color-good-bg: #0e2a24;
+  --color-warn: #f7862a;
+  --color-warn-text: #ffa25c;
+  --color-warn-bg: #2a1c14;
+  --color-violet: #9b6cf6;
+  --color-violet-text: #b394ff;
+  --color-violet-bg: #211a3d;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* Helle Ansicht (seit 0.60): dieselben Namen, andere Werte. `data-theme` setzt api/theme.ts. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #eef2f7;
+  --color-rail: #0a1424;
+  --color-panel: #ffffff;
+  --color-card: #ffffff;
+  --color-card-hover: #f1f5fa;
+  --color-head: #f5f8fb;
+  --color-line: #d3dce8;
+  --color-line-soft: #e2e8f1;
+
+  --color-text: #0f1a2c;
+  --color-muted: #52627a;
+  --color-faint: #5c6b82;
+  --color-soft: #35445c;
+
+  --color-accent: #0a647b;
+  --color-accent-ink: #ffffff;
+  --color-accent-bg: #ddf1f6;
+  --color-blue: #1b5594;
+  --color-info-line: #a9c6e6;
+  --color-info-bg: #e6f0fb;
+  --color-info-hover: #d5e5f7;
+  --color-good: #0f8a57;
+  --color-good-text: #0d6343;
+  --color-good-bg: #dcf5e9;
+  --color-warn: #c2570c;
+  --color-warn-text: #8f4306;
+  --color-warn-bg: #fdebd9;
+  --color-violet: #7a4be0;
+  --color-violet-text: #5b32b8;
+  --color-violet-bg: #eee7fd;
+}
+
+/* Symbolleiste und Untermenü bleiben auch in der hellen Ansicht dunkel */
+:root[data-theme="light"] .nav-surface {
+  color-scheme: dark;
+  color: var(--color-text);
+
+  --color-bg: #0a1424;
+  --color-panel: #14233b;
+  --color-card: #1d3050;
+  --color-line: #2c4061;
+  --color-line-soft: #14233b;
+  --color-text: #eaf0f8;
+  --color-muted: #a3b2c7;
+  --color-faint: #93a4bb;
+  --color-nav: #c3cfdf;
+  --color-accent: #1fd5f0;
+  --color-accent-ink: #04202a;
+  --color-warn-text: #ffa25c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Dashboard-Raster (react-grid-layout): Farben aus den Tokens statt der Standardwerte */
+.react-grid-item.react-grid-placeholder {
+  background: var(--color-accent);
+  opacity: 0.15;
+}
+.react-grid-item > .react-resizable-handle {
+  background-image: none;
+}
+/* genauer als die Regeln der Bibliothek, deren CSS erst nach diesem geladen wird; immer sichtbar,
+   nicht nur unter der Maus */
+.react-grid-layout .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+}
+.react-grid-layout .react-grid-item > .react-resizable-handle::after {
+  width: 9px;
+  height: 9px;
+  border-color: var(--color-accent);
+}

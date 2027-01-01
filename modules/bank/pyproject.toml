@@ -1,0 +1,45 @@
+[project]
+name = "auvo-erp-bank"
+version = "0.100.1"
+description = "Bank für AuVo ERP: Kontoauszüge (CAMT.052/053), PayPal (CSV oder API) und C24 einlesen, Zahlungen zuordnen, ohne Beleg kontieren"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = [
+    "auvo-erp-core==0.100.1",
+    "auvo-erp-rechnungen==0.100.1",
+    # Umsätze über FinTS (LGPL)
+    "fints>=5.0.1,<6",
+]
+
+[project.entry-points."auvo_erp.modules"]
+bank = "auvo_erp_bank:BankModul"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auvo_erp_bank"]
+
+# Tests: `auvo-erp-core[test]` bringt pytest und das Plugin auvo_erp.testing mit
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["auvo_erp_bank"]
+known-third-party = [
+    "auvo_erp",
+    "auvo_erp_artikel",
+    "auvo_erp_angebote",
+    "auvo_erp_auftraege",
+    "auvo_erp_rechnungen",
+    "alembic",
+]

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/dist-portal/
+# Frontend-Teile der Module, kopiert von `auvo-erp modules frontend`
+frontend/src/modules/*/
+
+# Umgebung und Geheimnisse
+.env
+.env.*
+*.auvo-db.env
+
+# Editor
+.vscode/
+.idea/
+.cursor/
+*.swp
+.DS_Store
+
+# Lokale Hinweise für KI-Assistenten und interne Planung (nicht im Repository)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+docs/anforderungen.md

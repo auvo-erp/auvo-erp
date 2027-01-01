@@ -1,0 +1,6 @@
+# KoSIT-Validator (scripts/kosit-install.sh .kosit)
+.kosit/
+
+# Echte Rechnungen nie ins Repository (Testdaten erzeugen die Tests selbst)
+*.xml
+*.pdf

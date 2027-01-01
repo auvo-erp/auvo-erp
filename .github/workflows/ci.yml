@@ -1,0 +1,184 @@
+# Prüfungen für jeden Pull Request (und von Hand): Backend von Kern und Modulen (Ruff, pytest
+# gegen PostgreSQL, je Modul ein eigener Lauf) und Frontend mit allen Modulen (oxlint, Vitest,
+# Build). Das Backend testet nur, was die Änderung betreffen kann (scripts/ci_umfang.py); von
+# Hand gestartet (Actions → CI → Run workflow) läuft immer alles. Ohne Geheimnisse, nur Leserechte.
+# Fremde Actions sind auf einen Commit festgelegt; Dependabot hält sie aktuell.
+name: CI
+
+on:
+  # Nur für Pull Requests (geprüft wird der Stand nach dem Merge) und von Hand; kein Lauf
+  # beim Push auf Branches oder nach dem Merge auf main (spart Actions-Minuten)
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Wegwerf-Datenbank nur im CI-Container, kein Geheimnis
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_INITDB_ARGS: --encoding=UTF8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      AUVO_TEST_DATABASE_URL: postgresql+psycopg://auvo_test:auvo_test@localhost:5432/auvo_erp_test
+      # Prüfdienst für E-Rechnungen (Modul Rechnungen): ohne ihn schlagen die Tests fehl
+      AUVO_ERECHNUNG_KOSIT_DIR: ${{ github.workspace }}/.kosit
+      AUVO_ERECHNUNG_REQUIRE_KOSIT: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2  # mit dem Stand vor der Änderung
+      # Der geprüfte Stand ist der Merge in main, sein erster Vorgänger also main selbst
+      - name: Umfang bestimmen
+        id: umfang
+        working-directory: .
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 scripts/ci_umfang.py HEAD^1 > "$RUNNER_TEMP/umfang"
+          else
+            python3 scripts/ci_umfang.py --alles > "$RUNNER_TEMP/umfang"
+          fi
+          cat "$RUNNER_TEMP/umfang"
+          cat "$RUNNER_TEMP/umfang" >> "$GITHUB_OUTPUT"
+      - if: steps.umfang.outputs.umfang != 'nichts'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Datenbankrollen wie deploy/setup-db-roles.sh
+        if: steps.umfang.outputs.umfang != 'nichts'
+        run: |
+          psql -v ON_ERROR_STOP=1 -d postgres <<'SQL'
+          CREATE ROLE auvo_app NOLOGIN;
+          CREATE ROLE auvo_test LOGIN PASSWORD 'auvo_test';
+          GRANT auvo_app TO auvo_test WITH INHERIT FALSE, SET TRUE;
+          CREATE DATABASE auvo_erp_test OWNER auvo_test;
+          SQL
+          psql -v ON_ERROR_STOP=1 -d auvo_erp_test -c 'ALTER SCHEMA public OWNER TO auvo_test'
+      # PDF aus Dokumentvorlagen (LibreOffice ohne Oberfläche, Schriften wie im Container)
+      - name: LibreOffice für die PDF-Erzeugung
+        if: steps.umfang.outputs.umfang != 'nichts'
+        # apt hängt auf GitHub-Runnern gelegentlich (Spiegel, Paketsperre): jeden Versuch
+        # zeitlich begrenzen und wiederholen, man-Seiten nicht neu indizieren. Ein abgebrochener
+        # Versuch kann dpkg mitten im Entpacken stehen lassen: vor dem nächsten aufräumen.
+        timeout-minutes: 15
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=60"
+          for i in 1 2 3; do
+            sudo timeout -k 10 90 apt-get $APT update -qq \
+              && sudo timeout -k 10 240 apt-get $APT install -y -qq --no-install-recommends \
+                libreoffice-writer-nogui fonts-liberation \
+              && break
+            [ "$i" = 3 ] && exit 1
+            echo "apt fehlgeschlagen (Versuch $i), neuer Versuch in 10 s"
+            sleep 10
+            sudo dpkg --configure -a || true
+          done
+      - name: KoSIT-Validator
+        if: steps.umfang.outputs.umfang != 'nichts'
+        working-directory: modules/rechnungen
+        run: |
+          java -version
+          scripts/kosit-install.sh "$AUVO_ERECHNUNG_KOSIT_DIR"
+      # Workspace: Kern und alle Module in einer Umgebung; im Ordner backend käme nur der Kern
+      - if: steps.umfang.outputs.umfang != 'nichts'
+        run: uv sync --locked
+        working-directory: .
+      - name: Versionen gleich
+        working-directory: .
+        run: python3 scripts/version.py
+      - if: steps.umfang.outputs.umfang != 'nichts'
+        run: uv run --no-sync ruff check src tests alembic
+      - if: steps.umfang.outputs.umfang != 'nichts'
+        run: uv run --no-sync ruff format --check src tests alembic
+      - name: Ruff der Module
+        if: steps.umfang.outputs.umfang != 'nichts'
+        working-directory: modules
+        run: |
+          for m in */; do
+            (cd "$m" && uv run --no-sync ruff check src tests && uv run --no-sync ruff format --check src tests)
+          done
+      - name: Tests des Kerns
+        if: steps.umfang.outputs.umfang == 'alles'
+        run: uv run --no-sync pytest -q
+      # Diese Tests des Kerns prüfen die installierten Module (Schnittstellen, Zugriffsregeln)
+      - name: Tests des Kerns für Module
+        if: steps.umfang.outputs.umfang == 'module'
+        run: uv run --no-sync pytest -q tests/test_modulgrenzen.py tests/test_modulplattform.py tests/test_sicherheit.py
+      # Je Modul ein eigener Lauf (eigene conftest.py, eigene Fixtures)
+      - name: Tests der Module
+        if: steps.umfang.outputs.umfang != 'nichts'
+        env:
+          MODULE: ${{ steps.umfang.outputs.module }}
+        run: |
+          for m in ${MODULE:?keine Module ausgewählt}; do
+            echo "::group::$m"
+            uv run --no-sync pytest -q "../modules/$m/tests"
+            echo "::endgroup::"
+          done
+      # Beispielmodul als Vorlage für Modul-Repositories: Plugin auvo_erp.testing und
+      # Migrationen mit installiertem Modul
+      - if: steps.umfang.outputs.umfang == 'alles'
+        run: uv pip install --no-deps -e ../examples/auvo-erp-hallo
+      - if: steps.umfang.outputs.umfang == 'alles'
+        run: uv run --no-sync pytest -q ../examples/auvo-erp-hallo/tests
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Frontend-Teile aller Module nach src/modules (wie `auvo-erp modules frontend` lokal)
+      - run: uv sync --locked
+        working-directory: .
+      - run: uv run --no-sync auvo-erp modules frontend
+        working-directory: backend
+      # Frontend-Teil des Beispielmoduls mitbauen (prüft die Schnittstelle @auvo/core)
+      - run: cp -r ../examples/auvo-erp-hallo/src/auvo_erp_hallo/frontend src/modules/hallo
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

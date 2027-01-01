@@ -1,0 +1,19 @@
+# AuVo ERP – Kundenportal für die Entwicklung (liefert auch frontend/dist-portal/ aus)
+# Benutzerdienst, Installation siehe docs/entwicklung.md („Dienste“).
+
+[Unit]
+Description=AuVo ERP Kundenportal (Entwicklung, Port 8001)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/auvo-erp/auvo-erp-core/backend
+Environment=PYTHONUNBUFFERED=1
+Environment=AUVO_PORTAL_DIST=%h/auvo-erp/auvo-erp-core/frontend/dist-portal
+Environment=PATH=%h/.local/share/fnm/aliases/default/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/bin/sh -c 'cd ../frontend && node node_modules/vite/bin/vite.js build --config vite.portal.config.ts --logLevel warn'
+ExecStart=%h/.local/bin/uv run --no-sync uvicorn auvo_erp.portal:create_app --factory --reload --no-proxy-headers --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

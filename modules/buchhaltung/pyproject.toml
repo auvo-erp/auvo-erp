@@ -1,0 +1,39 @@
+[project]
+name = "auvo-erp-buchhaltung"
+version = "0.100.1"
+description = "Buchhaltung für AuVo ERP: Kontenrahmen SKR03 und Einnahmenüberschussrechnung (Anlage EÜR)"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = ["auvo-erp-core==0.100.1"]
+
+[project.entry-points."auvo_erp.modules"]
+buchhaltung = "auvo_erp_buchhaltung:BuchhaltungModul"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auvo_erp_buchhaltung"]
+
+# Tests: `auvo-erp-core[test]` bringt pytest und das Plugin auvo_erp.testing mit
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["auvo_erp_buchhaltung"]
+known-third-party = ["auvo_erp", "alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+# Bezeichnungen der Zeilen wie im amtlichen Vordruck
+"src/auvo_erp_buchhaltung/eur/forms.py" = ["E501"]
+# Bezeichnungen der Konten wie im Kontenplan
+"src/auvo_erp_buchhaltung/konten/chart.py" = ["E501"]

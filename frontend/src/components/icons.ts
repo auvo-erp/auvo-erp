@@ -1,0 +1,56 @@
+import {
+  Activity,
+  ArrowLeftRight,
+  Banknote,
+  BookOpen,
+  Boxes,
+  CalendarDays,
+  ChartColumn,
+  ClipboardCheck,
+  Clock,
+  Factory,
+  FileText,
+  Hand,
+  Inbox,
+  LayoutGrid,
+  type LucideIcon,
+  Puzzle,
+  QrCode,
+  Receipt,
+  ReceiptText,
+  ShoppingCart,
+  SlidersHorizontal,
+  Tag,
+  Truck,
+  Users,
+} from "lucide-react";
+
+// Module geben im Menüeintrag einen Icon-Namen an. Unbekannte Namen bekommen ein Puzzle-Teil.
+const ICONS: Record<string, LucideIcon> = {
+  activity: Activity,
+  bank: Banknote,
+  book: BookOpen,
+  calendar: CalendarDays,
+  chart: ChartColumn,
+  check: ClipboardCheck,
+  clock: Clock,
+  document: FileText,
+  factory: Factory,
+  hand: Hand,
+  grid: LayoutGrid,
+  invoice: Receipt,
+  inbox: Inbox,
+  purchase: ReceiptText,
+  qr: QrCode,
+  shop: ShoppingCart,
+  sliders: SlidersHorizontal,
+  stock: Boxes,
+  swap: ArrowLeftRight,
+  tag: Tag,
+  truck: Truck,
+  users: Users,
+};
+
+export function iconFor(name: string): LucideIcon {
+  return ICONS[name] ?? Puzzle;
+}

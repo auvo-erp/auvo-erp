@@ -1,0 +1,34 @@
+# AuVo ERP – Worker im Betrieb (Mailversand, Aufgaben der Module)
+[Unit]
+Description=AuVo ERP Worker
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=auvo-erp
+WorkingDirectory=/var/lib/auvo-erp
+EnvironmentFile=/etc/auvo-erp/auvo-erp.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/auvo-erp/current/.venv/bin/python -m auvo_erp.cli worker
+Restart=always
+RestartSec=10
+# Speichergrenze samt Kindprozessen (LibreOffice, PDF lesen): Ein Ausreißer legt nicht den Server
+# lahm, beendet wird nur der größte Prozess, nicht der ganze Dienst
+MemoryMax=2G
+OOMPolicy=continue
+# Absicherung: kein Schreiben außer /tmp (eigenes), kein Zugriff auf /home
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+# Kontoauszüge nie ins Repository (Testdateien nur erfunden unter tests/fixtures)
+*.xml
+!tests/fixtures/*.xml
+*.csv
+*.CSV
+!tests/fixtures/*.csv

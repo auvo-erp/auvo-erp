@@ -1,0 +1,21 @@
+# KoSIT-Validator für die E-Rechnung (Modul Rechnungen ab 0.11) als Benutzerdienst, nur auf 127.0.0.1.
+# Einrichten:
+#   scripts/kosit-install.sh                       # nach ~/.local/share/auvo-erp/kosit
+#   cp deploy/auvo-erp-kosit.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now auvo-erp-kosit
+# Andere Adresse oder anderer Port: in der API AUVO_ERECHNUNG_KOSIT_URL setzen.
+[Unit]
+Description=AuVo ERP – KoSIT-Validator für E-Rechnungen
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/auvo-erp/kosit
+ExecStart=/usr/bin/java -Xmx768m -jar validator.jar -s config/scenarios.xml -r config -D -G -H 127.0.0.1 -P 8081
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

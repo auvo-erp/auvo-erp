@@ -1,0 +1,18 @@
+# KoSIT-Validator für E-Rechnungen als Systemdienst (nur 127.0.0.1)
+[Unit]
+Description=AuVo ERP – KoSIT-Validator für E-Rechnungen
+After=network.target
+ConditionPathExists=/opt/auvo-erp/kosit/validator.jar
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/auvo-erp/kosit
+ExecStart=/usr/bin/java -Xmx768m -jar validator.jar -s config/scenarios.xml -r config -D -G -H 127.0.0.1 -P 8081
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

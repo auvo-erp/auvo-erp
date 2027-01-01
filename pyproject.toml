@@ -1,0 +1,79 @@
+# AuVo ERP: Workspace mit Kern (backend/) und Modulen (modules/*), alle in derselben Version.
+# Dieses Metapaket installiert alles: `uv sync` hier bzw. später `pip install auvo-erp`.
+# Version für alle setzen: `python3 scripts/version.py <version>`.
+
+[project]
+name = "auvo-erp"
+version = "0.100.1"
+description = "AuVo ERP: modulares Open-Source-ERP/CRM für kleine Unternehmen in Deutschland"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = [
+    "auvo-erp-core==0.100.1",
+    "auvo-erp-artikel==0.100.1",
+    "auvo-erp-angebote==0.100.1",
+    "auvo-erp-auftraege==0.100.1",
+    "auvo-erp-rechnungen==0.100.1",
+    "auvo-erp-eingangsrechnungen==0.100.1",
+    "auvo-erp-bank==0.100.1",
+    "auvo-erp-lager==0.100.1",
+    "auvo-erp-buchhaltung==0.100.1",
+    "auvo-erp-dolibarr-import==0.100.1",
+    "auvo-erp-posteingang==0.100.1",
+    "auvo-erp-produktion==0.100.1",
+    "auvo-erp-shop==0.100.1",
+    "auvo-erp-aufgaben==0.100.1",
+    "auvo-erp-portal==0.100.1",
+    "auvo-erp-bestellungen==0.100.1",
+    "auvo-erp-zeiten==0.100.1",
+    "auvo-erp-maerkte==0.100.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx2",
+    "ruff>=0.6",
+    "aiosmtpd>=1.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Metapaket ohne eigenen Code
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.uv.workspace]
+members = ["backend", "modules/*"]
+
+[tool.uv.sources]
+auvo-erp-core = { workspace = true }
+auvo-erp-artikel = { workspace = true }
+auvo-erp-angebote = { workspace = true }
+auvo-erp-auftraege = { workspace = true }
+auvo-erp-rechnungen = { workspace = true }
+auvo-erp-eingangsrechnungen = { workspace = true }
+auvo-erp-bank = { workspace = true }
+auvo-erp-lager = { workspace = true }
+auvo-erp-buchhaltung = { workspace = true }
+auvo-erp-dolibarr-import = { workspace = true }
+auvo-erp-posteingang = { workspace = true }
+auvo-erp-produktion = { workspace = true }
+auvo-erp-shop = { workspace = true }
+auvo-erp-aufgaben = { workspace = true }
+auvo-erp-portal = { workspace = true }
+auvo-erp-bestellungen = { workspace = true }
+auvo-erp-zeiten = { workspace = true }
+auvo-erp-maerkte = { workspace = true }
+
+# Gemeinsame Regeln für scripts/; Kern und Module haben eigene (gleiche) Einstellungen
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["backend", "modules", "examples", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

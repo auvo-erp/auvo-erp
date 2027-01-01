@@ -1,0 +1,23 @@
+# AuVo ERP – API für die Entwicklung (FastAPI mit automatischem Neuladen)
+# Benutzerdienst, Installation siehe docs/entwicklung.md („Dienste“).
+# Zugangsdaten liest config.py selbst aus ~/.auvo-db.env, sie gehören nicht hierher.
+
+[Unit]
+Description=AuVo ERP API (Entwicklung, Port 8000)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/auvo-erp/auvo-erp-core/backend
+# --no-sync: der Dienst verändert die virtuelle Umgebung nicht (nach Abhängigkeitsänderungen
+# von Hand `uv sync --inexact` ausführen und den Dienst neu starten)
+# --no-proxy-headers: X-Forwarded-For nicht vertrauen (Vite reicht den Header des Browsers
+# unverändert durch; sonst ließen sich Drossel und IP im Audit-Log fälschen)
+ExecStart=%h/.local/bin/uv run --no-sync uvicorn auvo_erp.main:create_app --factory --reload --no-proxy-headers --host 127.0.0.1 --port 8000
+Environment=PYTHONUNBUFFERED=1
+# Links ins Kundenportal (auvo-erp-portal.service)
+Environment=AUVO_PORTAL_URL=http://127.0.0.1:8001
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,40 @@
+# AuVo ERP – API im Betrieb (Systemdienst, eingerichtet von deploy/production/install.sh)
+[Unit]
+Description=AuVo ERP API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=auvo-erp
+# Gruppe von nginx: nur sie kommt an den Socket in /run/auvo-erp
+Group=www-data
+RuntimeDirectory=auvo-erp
+RuntimeDirectoryMode=0750
+WorkingDirectory=/var/lib/auvo-erp
+EnvironmentFile=/etc/auvo-erp/auvo-erp.env
+Environment=PYTHONUNBUFFERED=1
+# Genau ein Prozess: die Drossel der Anmeldung zählt je Prozess.
+# Den Socket erreicht nur nginx, das X-Forwarded-For selbst setzt: deshalb '*'.
+ExecStart=/opt/auvo-erp/current/.venv/bin/python -m uvicorn auvo_erp.main:create_app --factory --uds /run/auvo-erp/api.sock --proxy-headers --forwarded-allow-ips=* --no-server-header
+Restart=always
+RestartSec=3
+# Speichergrenze samt Kindprozessen (LibreOffice, PDF lesen): Ein Ausreißer legt nicht den Server
+# lahm, beendet wird nur der größte Prozess, nicht der ganze Dienst
+MemoryMax=2G
+OOMPolicy=continue
+# Absicherung: kein Schreiben außer /tmp (eigenes), kein Zugriff auf /home
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+[project]
+name = "auvo-erp-lager"
+version = "0.100.1"
+description = "Lager für AuVo ERP: Bestand, Wareneingang, Mindestbestand, Inventur"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = ["auvo-erp-core==0.100.1", "auvo-erp-artikel==0.100.1"]
+
+[project.entry-points."auvo_erp.modules"]
+lager = "auvo_erp_lager:LagerModul"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auvo_erp_lager"]
+
+# Tests: `auvo-erp-core[test]` bringt pytest und das Plugin auvo_erp.testing mit
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["auvo_erp_lager"]
+known-third-party = ["auvo_erp", "auvo_erp_artikel", "auvo_erp_angebote", "auvo_erp_auftraege", "auvo_erp_eingangsrechnungen", "alembic"]
