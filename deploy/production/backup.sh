@@ -9,6 +9,10 @@ source "$(dirname "$(readlink -f "$0")")/lib.sh"
 need_root
 KEEP_DAYS=14
 CHECK_DB="${DB}_pruefung"
+# ohne den Hinweis „existiert nicht, wird übersprungen“, der Normalfall ist
+drop_check() {
+  psql_su -d postgres -c "SET client_min_messages = warning" -c "DROP DATABASE IF EXISTS $CHECK_DB"
+}
 umask 077
 cd /
 
@@ -17,7 +21,7 @@ target="$BACKUPS/$(date +%Y-%m-%d_%H%M%S)"
 tmp="$BACKUPS/.unfertig"
 rm -rf "$tmp"
 mkdir "$tmp"
-trap 'rm -rf "$tmp"; psql_su -d postgres -c "DROP DATABASE IF EXISTS $CHECK_DB" 2>/dev/null || true' EXIT
+trap 'rm -rf "$tmp"; drop_check 2>/dev/null || true' EXIT
 
 runuser -u postgres -- pg_dump -Fc "$DB" >"$tmp/$DB.dump"
 runuser -u postgres -- pg_dumpall --roles-only --no-role-passwords >"$tmp/rollen.sql"
@@ -25,7 +29,7 @@ tar -czf "$tmp/etc.tar.gz" -C /etc auvo-erp
 
 # Probe: wiederherstellen und Zeilen vergleichen. Zwischenzeitliche Änderungen sind möglich, darum
 # nur prüfen, dass keine Tabelle fehlt und keine leer ist, die in der App Zeilen hat.
-psql_su -d postgres -c "DROP DATABASE IF EXISTS $CHECK_DB"
+drop_check
 psql_su -d postgres -c "CREATE DATABASE $CHECK_DB TEMPLATE template0"
 psql_su -d postgres -c "REVOKE CONNECT, TEMPORARY ON DATABASE $CHECK_DB FROM PUBLIC"
 runuser -u postgres -- pg_restore --exit-on-error -d "$CHECK_DB" <"$tmp/$DB.dump"

@@ -1,7 +1,7 @@
 # Release bei jeder neuen Version: Kommt ein Merge mit neuer Versionsnummer auf main, entstehen Tag
 # `v<version>` und GitHub-Release, der Text stammt aus CHANGELOG.md. Ohne neue Version passiert
-# nichts. Getestet hat vorher die CI des Pull Requests. Von Hand gestartet holt der Ablauf ein
-# fehlendes Release nach.
+# nichts. Danach baut docker.yml die Docker-Images dieser Version. Getestet hat vorher die CI des Pull Requests. Von Hand gestartet holt der Ablauf ein
+# fehlendes Release samt Images nach.
 name: Release
 
 on:
@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write  # Tag und Release anlegen
+      packages: read
+    outputs:
+      images: ${{ steps.images.outputs.fehlen }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,4 +43,29 @@ jobs:
           title="$(python3 scripts/release_notes.py titel)"
           python3 scripts/release_notes.py text > "$RUNNER_TEMP/text.md"
           gh release create "v$version" --target "$GITHUB_SHA" --title "$title" \
-            --notes-file "$RUNNER_TEMP/text.md"
+            --notes-file "$RUNNER_TEMP/text.md" \
+            deploy/docker/compose.yaml deploy/docker/beispiel.env
+      # Auch nach einem gescheiterten Bau: „Run workflow“ holt fehlende Images nach
+      - name: Fehlen die Images dieser Version?
+        id: images
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          version="$(python3 scripts/release_notes.py version)"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "ghcr.io/auvo-erp/auvo-erp:$version" >/dev/null 2>&1; then
+            echo "fehlen=nein" >> "$GITHUB_OUTPUT"
+          else
+            echo "fehlen=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+  images:
+    name: Docker
+    needs: release
+    if: needs.release.outputs.images == 'ja'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: true

@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-buchhaltung"
-version = "0.101.0"
+version = "0.102.0"
 description = "Buchhaltung für AuVo ERP: Kontenrahmen SKR03 und Einnahmenüberschussrechnung (Anlage EÜR)"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.101.0"]
+dependencies = ["auvo-erp-core==0.102.0"]
 
 [project.entry-points."auvo_erp.modules"]
 buchhaltung = "auvo_erp_buchhaltung:BuchhaltungModul"

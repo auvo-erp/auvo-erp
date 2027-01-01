@@ -4,9 +4,9 @@
     python3 scripts/version.py 0.42.0     # überall setzen
 
 Setzt `version` in allen pyproject.toml, `__version__` in den Paketen, die Version in
-`frontend/package.json` und die Abhängigkeiten der Pakete untereinander (`==<version>`), dazu
-die Kern-Version im Manifest der Module (`core="==<version>"`). Danach `uv lock` ausführen
-und den Abschnitt in CHANGELOG.md anlegen.
+`frontend/package.json` und `deploy/docker/beispiel.env` und die Abhängigkeiten der Pakete
+untereinander (`==<version>`), dazu die Kern-Version im Manifest der Module
+(`core="==<version>"`). Danach `uv lock` ausführen und den Abschnitt in CHANGELOG.md anlegen.
 """
 
 import json
@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+DOCKER_ENV = ROOT / "deploy" / "docker" / "beispiel.env"
 OWN = re.compile(r'"(auvo-erp(?:-[a-z-]+)?)(?:[<>=!~][^"]*)?"')
 
 
@@ -41,6 +42,8 @@ def current() -> dict[str, str]:
         found[str(path.relative_to(ROOT))] = m.group(1) if m else "?"
     pkg = json.loads((ROOT / "frontend" / "package.json").read_text())
     found["frontend/package.json"] = pkg["version"]
+    m = re.search(r"^AUVO_VERSION=(.+)$", DOCKER_ENV.read_text(), re.M)
+    found[str(DOCKER_ENV.relative_to(ROOT))] = m.group(1) if m else "?"
     return found
 
 
@@ -63,6 +66,8 @@ def set_version(new: str) -> None:
     pkg_path = ROOT / "frontend" / "package.json"
     text = pkg_path.read_text()
     pkg_path.write_text(re.sub(r'("version":\s*)"[^"]+"', rf'\1"{new}"', text, count=1))
+    text = DOCKER_ENV.read_text()
+    DOCKER_ENV.write_text(re.sub(r"^AUVO_VERSION=.*$", f"AUVO_VERSION={new}", text, flags=re.M))
 
 
 def main() -> None:

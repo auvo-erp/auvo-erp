@@ -71,7 +71,22 @@ Alle Änderungen je Version: [`CHANGELOG.md`](CHANGELOG.md) und
 | [zeiten](modules/zeiten/README.md) | Stoppuhr und Zeiten zu Aufträgen und Kunden, Gewinn je Auftrag, Auswertung |
 | [shop](modules/shop/README.md) | Shop-Anbindung für Shopware 6, vorläufig auch PrestaShop und Shopify: Artikel mit Varianten und Bestand aus dem ERP, Bestellungen als Aufträge |
 
-## Schnellstart
+## Ausprobieren und betreiben
+
+Mit Docker, ohne Entwicklungsumgebung:
+
+```bash
+mkdir auvo-erp && cd auvo-erp
+curl -fsSLO https://github.com/auvo-erp/auvo-erp/releases/latest/download/compose.yaml
+curl -fsSL -o .env https://github.com/auvo-erp/auvo-erp/releases/latest/download/beispiel.env
+docker compose up -d
+docker compose exec api auvo-erp user create-admin ich@example.com "Mein Name"
+```
+
+Danach <http://localhost:8080> öffnen. Für den echten Betrieb gehört ein Proxy mit HTTPS davor:
+[`docs/docker.md`](docs/docker.md). Ohne Docker: [`docs/betrieb.md`](docs/betrieb.md).
+
+## Schnellstart für die Entwicklung
 
 Voraussetzungen: Linux, Python ab 3.12 mit [uv](https://docs.astral.sh/uv/), Node.js 26,
 PostgreSQL 17 (UTF-8), für PDF-Belege LibreOffice Writer. Datenbank und geheimen Schlüssel
@@ -103,7 +118,8 @@ Danach API und Frontend neu starten. Ein Modul von Dritten installiert
 
 ## Dokumentation
 
-- [`docs/betrieb.md`](docs/betrieb.md): Betrieb auf einem Server, Updates, Sicherung
+- [`docs/docker.md`](docs/docker.md): Betrieb mit Docker, HTTPS, Updates, Sicherung
+- [`docs/betrieb.md`](docs/betrieb.md): Betrieb auf einem Server ohne Docker
 - [`docs/entwicklung.md`](docs/entwicklung.md): Einrichtung, Befehle, Aufbau, Architekturregeln,
   Stolpersteine
 - [`docs/module.md`](docs/module.md): eigene Module entwickeln (Vorlage:

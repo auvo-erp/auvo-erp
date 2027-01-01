@@ -8,7 +8,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.101.0"
+__version__ = "0.102.0"
 
 
 class ArtikelModul(AuvoModule):
@@ -16,7 +16,7 @@ class ArtikelModul(AuvoModule):
         id="artikel",
         name="Artikel",
         version=__version__,
-        core="==0.101.0",
+        core="==0.102.0",
         author="AuVo ERP",
         description="Produkte und Leistungen, Staffelpreise, Varianten, Bilder, Lieferantenartikel",
     )

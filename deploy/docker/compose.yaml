@@ -1,0 +1,152 @@
+# AuVo ERP mit Docker. Anleitung: https://github.com/auvo-erp/auvo-erp/blob/main/docs/docker.md
+#   1. beispiel.env als .env daneben ablegen und anpassen
+#   2. docker compose up -d
+#   3. docker compose exec api auvo-erp user create-admin ich@example.com "Mein Name"
+name: auvo-erp
+
+x-auvo: &auvo
+  image: ghcr.io/auvo-erp/auvo-erp:${AUVO_VERSION:?fehlt, bitte beispiel.env als .env ablegen}
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-app: &app
+  <<: *auvo
+  environment: &app-env
+    AUVO_PUBLIC_URL: ${AUVO_PUBLIC_URL:-http://localhost:8080}
+    AUVO_PORTAL_URL: ${AUVO_PORTAL_URL:-}
+    AUVO_ERECHNUNG_KOSIT_URL: http://kosit:8081
+  volumes: ["app-keys:/schluessel/app:ro"]
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+
+services:
+  # erzeugt beim ersten Start Passwörter und Schlüssel, danach prüft er nur
+  setup:
+    <<: *auvo
+    command: setup
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    volumes:
+      - app-keys:/schluessel/app
+      - admin-keys:/schluessel/verwaltung
+      - db-keys:/schluessel/datenbank
+      - db:/datenbank:ro
+      - ${AUVO_BACKUPS:-./sicherungen}:/sicherungen
+
+  db:
+    image: postgres:17-trixie
+    restart: unless-stopped
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /schluessel/datenbank/postgres
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale-provider=icu --icu-locale=de-DE
+      TZ: Europe/Berlin
+    volumes:
+      - db:/var/lib/postgresql/data
+      - db-keys:/schluessel/datenbank:ro
+    networks: [data]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # bringt die Datenbank auf die Version des Images, vor einem Update mit Sicherung
+  migrate:
+    <<: *auvo
+    command: migrate
+    restart: "no"
+    volumes: &admin-volumes
+      - app-keys:/schluessel/app
+      - admin-keys:/schluessel/verwaltung:ro
+      - db-keys:/schluessel/datenbank:ro
+      - ${AUVO_BACKUPS:-./sicherungen}:/sicherungen
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    command: api
+    mem_limit: 2g
+    networks: [data, front]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # Mailversand und Aufgaben der Module
+  worker:
+    <<: *app
+    command: worker
+    mem_limit: 2g
+    networks: [data, front]
+
+  web:
+    <<: *auvo
+    command: web
+    mem_limit: 256m
+    environment:
+      AUVO_PROXY: ${AUVO_PROXY:-}
+      AUVO_PORTAL_URL: ${AUVO_PORTAL_URL:-}
+    ports:
+      - "${AUVO_BIND:-127.0.0.1}:${AUVO_PORT:-8080}:8080"
+      - "${AUVO_BIND:-127.0.0.1}:${AUVO_PORTAL_PORT:-8090}:8081"
+    networks: [front]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # jede Nacht sichern und nach Aufbewahrungsfristen aufräumen
+  maintenance:
+    <<: *auvo
+    command: maintenance
+    volumes: *admin-volumes
+    networks: [data]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  portal:
+    <<: *app
+    profiles: [portal]
+    command: portal
+    mem_limit: 512m
+    networks: [data, front]
+
+  kosit:
+    image: ghcr.io/auvo-erp/auvo-erp-kosit:${AUVO_VERSION:?}
+    profiles: [erechnung]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    networks: [front]
+
+networks:
+  data:
+    internal: true
+  front:
+
+volumes:
+  db:
+  app-keys:
+  admin-keys:
+  db-keys:
