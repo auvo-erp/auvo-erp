@@ -7,7 +7,7 @@
 FROM debian:trixie-slim AS base
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 TZ=Europe/Berlin
 
-FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 FROM base AS python
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates
