@@ -11,7 +11,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.100.1"
+__version__ = "0.101.0"
 MODULE_ID = "eingangsrechnungen"
 
 
@@ -20,7 +20,7 @@ class EingangsrechnungenModul(AuvoModule):
         id=MODULE_ID,
         name="Eingangsrechnungen",
         version=__version__,
-        core="==0.100.1",
+        core="==0.101.0",
         # Rechnungsimport ist seit 0.9 Teil der Eingangsrechnungen (Kern 0.36: Umzug beim Migrieren)
         replaces=["rechnungsimport"],
         replace_permissions={"rechnungsimport": "eingangsrechnungen.import"},

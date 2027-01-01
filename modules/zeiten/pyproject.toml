@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-zeiten"
-version = "0.100.1"
+version = "0.101.0"
 description = "Zeiterfassung für AuVo ERP: Stoppuhr, Zeiten zu Aufträgen und Kunden, Gewinn je Auftrag, Auswertung"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.100.1"]
+dependencies = ["auvo-erp-core==0.101.0"]
 
 [project.entry-points."auvo_erp.modules"]
 zeiten = "auvo_erp_zeiten:ZeitenModul"

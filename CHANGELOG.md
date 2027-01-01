@@ -4,6 +4,16 @@ Neueste Version oben. Versionen 0.x: neue Funktion = Minor, Fehlerbehebung = Pat
 haben Kern und Module eine gemeinsame Version. Bis 0.40 betreffen die Einträge nur den Kern; die
 Geschichte der Module bis dahin steht in `modules/<modul>/CHANGELOG.md`.
 
+## 0.101.0 – Releases
+
+- Jede neue Version erscheint jetzt als Release auf GitHub, mit den Änderungen aus dieser Datei.
+- `sudo auvo-erp-update` nimmt das neueste Release statt des letzten Stands von `main` und geht ohne Angabe nie auf eine
+  ältere Version zurück. Den Stand von `main` gibt es weiter mit `sudo auvo-erp-update main`.
+
+### Update
+
+Das neue Verhalten gilt ab dem nächsten Update, dieses nimmt noch den Stand von `main`.
+
 ## 0.100.1 – Datum in deutscher Zeit
 
 - AuVo rechnet jetzt durchgehend in deutscher Zeit, auch wenn Server oder Datenbank auf UTC stehen. Bisher konnte dort kurz

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.100.1"
+__version__ = "0.101.0"
 
 
 class BankModul(AuvoModule):
@@ -21,7 +21,7 @@ class BankModul(AuvoModule):
         id="bank",
         name="Bank",
         version=__version__,
-        core="==0.100.1",
+        core="==0.101.0",
         depends=["rechnungen"],
         author="AuVo ERP",
         description="Kontoauszüge und PayPal einlesen oder abrufen, Zahlungen den Belegen "

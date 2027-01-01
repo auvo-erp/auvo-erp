@@ -1,11 +1,11 @@
 [project]
 name = "auvo-erp-eingangsrechnungen"
-version = "0.100.1"
+version = "0.101.0"
 description = "Eingangsrechnungen für AuVo ERP: Lieferantenrechnungen einlesen, erfassen, buchen und bezahlen"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [
-    "auvo-erp-core==0.100.1",
+    "auvo-erp-core==0.101.0",
     # Rechnungsimport (seit 0.9): eingebettetes XML aus ZUGFeRD/Factur-X-PDFs (BSD)
     "factur-x>=3.8",
     "lxml>=5",

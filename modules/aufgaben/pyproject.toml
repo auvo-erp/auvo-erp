@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-aufgaben"
-version = "0.100.1"
+version = "0.101.0"
 description = "Aufgaben und Wiedervorlagen für AuVo ERP: Fälligkeit, Wiederholung, Bezug zu Kunde und Beleg, Angebote nachfassen"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.100.1"]
+dependencies = ["auvo-erp-core==0.101.0"]
 
 [project.entry-points."auvo_erp.modules"]
 aufgaben = "auvo_erp_aufgaben:AufgabenModul"

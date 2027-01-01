@@ -173,7 +173,7 @@ wheels = [
 
 [[package]]
 name = "auvo-erp"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "." }
 dependencies = [
     { name = "auvo-erp-angebote" },
@@ -236,7 +236,7 @@ dev = [
 
 [[package]]
 name = "auvo-erp-angebote"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/angebote" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -251,7 +251,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-artikel"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/artikel" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -262,7 +262,7 @@ requires-dist = [{ name = "auvo-erp-core", editable = "backend" }]
 
 [[package]]
 name = "auvo-erp-aufgaben"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/aufgaben" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -273,7 +273,7 @@ requires-dist = [{ name = "auvo-erp-core", editable = "backend" }]
 
 [[package]]
 name = "auvo-erp-auftraege"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/auftraege" }
 dependencies = [
     { name = "auvo-erp-angebote" },
@@ -290,7 +290,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-bank"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/bank" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -307,7 +307,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-bestellungen"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/bestellungen" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -322,7 +322,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-buchhaltung"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/buchhaltung" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -333,7 +333,7 @@ requires-dist = [{ name = "auvo-erp-core", editable = "backend" }]
 
 [[package]]
 name = "auvo-erp-core"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "backend" }
 dependencies = [
     { name = "aiosmtplib" },
@@ -403,7 +403,7 @@ dev = [
 
 [[package]]
 name = "auvo-erp-dolibarr-import"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/dolibarr-import" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -422,7 +422,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-eingangsrechnungen"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/eingangsrechnungen" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -441,7 +441,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-lager"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/lager" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -456,7 +456,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-maerkte"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/maerkte" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -471,7 +471,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-portal"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/portal" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -482,7 +482,7 @@ requires-dist = [{ name = "auvo-erp-core", editable = "backend" }]
 
 [[package]]
 name = "auvo-erp-posteingang"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/posteingang" }
 dependencies = [
     { name = "auvo-erp-core" },
@@ -497,7 +497,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-produktion"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/produktion" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -514,7 +514,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-rechnungen"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/rechnungen" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -535,7 +535,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-shop"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/shop" }
 dependencies = [
     { name = "auvo-erp-artikel" },
@@ -556,7 +556,7 @@ requires-dist = [
 
 [[package]]
 name = "auvo-erp-zeiten"
-version = "0.100.1"
+version = "0.101.0"
 source = { editable = "modules/zeiten" }
 dependencies = [
     { name = "auvo-erp-core" },

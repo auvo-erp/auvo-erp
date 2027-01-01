@@ -32,7 +32,8 @@ Pull Requests sind willkommen.
   `npm run lint`, `npm test`, `npm run build`.
 - Neue Version und Eintrag in `CHANGELOG.md` gehören zum Pull Request (0.x: neue Funktion =
   Minor, Fehlerbehebung = Patch). Kern und Module haben eine gemeinsame Version; überall setzen:
-  `python3 scripts/version.py <version>`, danach `uv lock`.
+  `python3 scripts/version.py <version>`, danach `uv lock`. Nach dem Merge entsteht daraus von selbst
+  ein Release; der Text ist der oberste Abschnitt im Changelog.
 
 Einrichtung, Architekturregeln und bekannte Stolpersteine: [`docs/entwicklung.md`](docs/entwicklung.md).
 Module entwickeln: [`docs/module.md`](docs/module.md).

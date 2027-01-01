@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Neue Version in den Betrieb nehmen: bauen, sichern, migrieren, umschalten, prüfen.
-#   sudo auvo-erp-update                 aktueller Stand von main auf GitHub
+#   sudo auvo-erp-update                 neuestes Release
+#   sudo auvo-erp-update main            aktueller Stand von main auf GitHub
 #   sudo auvo-erp-update <Commit/Tag>    ein bestimmter Stand
 set -euo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -13,9 +14,21 @@ exec 9>/run/lock/auvo-erp-update.lock
 flock -n 9 || die "es läuft schon ein Update"
 dev_user
 
-step "Version bauen (der Betrieb läuft weiter)"
-build_release "${1:-origin/main}"
 OLD="$(readlink -f "$BASE/current")"
+resolve_ref "${1:-}"
+if [[ $# -eq 0 && "$REF" == v* ]]; then
+  RUNNING="$(release_version "$OLD")" WANTED="$(version_at "$REF")" MAIN="$(version_at origin/main)"
+  if newer "$MAIN" "$WANTED" && newer "$MAIN" "$RUNNING"; then
+    echo "Hinweis: main ist schon bei $MAIN, das Release dazu fehlt noch (entsteht kurz nach dem Merge)."
+    echo "Trotzdem nehmen: sudo auvo-erp-update main"
+  fi
+  # ohne Angabe nie auf eine ältere Version
+  newer "$WANTED" "$RUNNING" \
+    || { echo "Version $RUNNING läuft, das neueste Release ist $WANTED. Nichts zu tun."; exit 0; }
+fi
+
+step "Version bauen (der Betrieb läuft weiter)"
+build_release "$REF"
 [[ "$OLD" != "$RELEASE" ]] || { echo "Diese Version läuft bereits."; exit 0; }
 
 step "Dienste anhalten und sichern"

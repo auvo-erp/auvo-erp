@@ -9,7 +9,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.100.1"
+__version__ = "0.101.0"
 MODULE_ID = "portal"
 
 
@@ -18,7 +18,7 @@ class PortalModul(AuvoModule):
         id=MODULE_ID,
         name="Kundenportal",
         version=__version__,
-        core="==0.100.1",
+        core="==0.101.0",
         author="AuVo ERP",
         description="Kunden antworten online über einen Link aus der Mail, z. B. Freigaben",
     )

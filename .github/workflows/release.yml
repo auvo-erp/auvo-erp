@@ -1,0 +1,43 @@
+# Release bei jeder neuen Version: Kommt ein Merge mit neuer Versionsnummer auf main, entstehen Tag
+# `v<version>` und GitHub-Release, der Text stammt aus CHANGELOG.md. Ohne neue Version passiert
+# nichts. Getestet hat vorher die CI des Pull Requests. Von Hand gestartet holt der Ablauf ein
+# fehlendes Release nach.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write  # Tag und Release anlegen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release anlegen, falls die Version neu ist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="$(python3 scripts/release_notes.py version)"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release v$version gibt es schon."
+            exit 0
+          fi
+          title="$(python3 scripts/release_notes.py titel)"
+          python3 scripts/release_notes.py text > "$RUNNER_TEMP/text.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "$title" \
+            --notes-file "$RUNNER_TEMP/text.md"

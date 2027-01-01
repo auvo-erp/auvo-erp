@@ -125,9 +125,13 @@ Prüfen: `https://kunden.example.com/` zeigt „Bitte öffnen Sie den Link aus u
 ## Aktualisieren
 
 ```bash
-sudo auvo-erp-update              # main von GitHub
-sudo auvo-erp-update <Commit>     # ein bestimmter Stand
+sudo auvo-erp-update              # neuestes Release
+sudo auvo-erp-update v0.101.0     # ein bestimmtes Release (oder ein Commit)
+sudo auvo-erp-update main         # aktueller Stand von main auf GitHub
 ```
+
+Ohne Angabe geht das Skript nie auf eine ältere Version zurück. Was sich ändert, steht in den
+[Releases](https://github.com/auvo-erp/auvo-erp/releases).
 
 Gebaut wird bei laufendem Betrieb. Danach hält das Skript die Dienste kurz an, sichert, migriert,
 schaltet um und prüft die Antwort. Scheitert Sicherung oder Migration, läuft die alte Version weiter.
