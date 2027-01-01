@@ -1,0 +1,25 @@
+# Nur was das Image braucht; alles andere (Git-Verlauf, lokale Notizen, Umgebungen) bleibt draußen
+*
+!LICENSE
+!README.md
+!pyproject.toml
+!uv.lock
+!backend
+!modules
+!frontend
+!deploy/docker
+!deploy/production/nginx-headers.conf
+**/.venv*
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.env*
+**/*.env
+**/CLAUDE*.md
+**/.claude
+**/.kosit
+**/tests
+frontend/dist
+frontend/dist-portal
+frontend/src/modules/*/

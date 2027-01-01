@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-angebote"
-version = "0.101.0"
+version = "0.102.0"
 description = "Angebote für AuVo ERP: Positionen, Rabatte, Textbausteine, PDF, Versand"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.101.0", "auvo-erp-artikel==0.101.0"]
+dependencies = ["auvo-erp-core==0.102.0", "auvo-erp-artikel==0.102.0"]
 
 [project.entry-points."auvo_erp.modules"]
 angebote = "auvo_erp_angebote:AngeboteModul"

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.101.0"
+__version__ = "0.102.0"
 
 
 class ShopModul(AuvoModule):
@@ -19,7 +19,7 @@ class ShopModul(AuvoModule):
         id="shop",
         name="Shop",
         version=__version__,
-        core="==0.101.0",
+        core="==0.102.0",
         depends=["artikel", "auftraege", "lager"],
         author="AuVo ERP",
         description="Shop anbinden (Shopware 6): Artikel mit Varianten und Bestand aus dem "

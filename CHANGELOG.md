@@ -4,6 +4,19 @@ Neueste Version oben. Versionen 0.x: neue Funktion = Minor, Fehlerbehebung = Pat
 haben Kern und Module eine gemeinsame Version. Bis 0.40 betreffen die Einträge nur den Kern; die
 Geschichte der Module bis dahin steht in `modules/<modul>/CHANGELOG.md`.
 
+## 0.102.0 – Docker
+
+- AuVo ERP gibt es jetzt als Docker-Image, für PCs und ARM-Rechner. `compose.yaml` startet alles Nötige: Datenbank, App,
+  Hintergrunddienst und Prüfdienst für E-Rechnungen, auf Wunsch auch das Kundenportal. Anleitung: `docs/docker.md`.
+- Passwörter und Schlüssel erzeugt der erste Start selbst. Die üblichen Module sind von Anfang an eingeschaltet.
+- Gesichert wird jede Nacht und vor jedem Update, mit Probe-Wiederherstellung. Ein älteres Image startet nicht mit einer
+  neueren Datenbank.
+- Betrieb ohne Docker: Der Hinweis „Datenbank auvo_erp_pruefung existiert nicht“ erscheint beim Update nicht mehr.
+- Rechnungen: Fehlt für eine XRechnung der Ansprechpartner, nennt die Meldung jetzt die richtige Stelle in den
+  Einstellungen.
+
+Der bisherige Betrieb mit `install.sh` und `auvo-erp-update` bleibt unverändert.
+
 ## 0.101.0 – Releases
 
 - Jede neue Version erscheint jetzt als Release auf GitHub, mit den Änderungen aus dieser Datei.

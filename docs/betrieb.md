@@ -1,6 +1,7 @@
 # Betrieb
 
-So läuft AuVo ERP dauerhaft auf einem Server mit Debian 13, getrennt von der Entwicklung:
+Der einfachere Weg für die meisten ist [Docker](docker.md). Diese Seite beschreibt den Betrieb ohne
+Docker auf einem Server mit Debian 13, auf dem auch entwickelt wird:
 
 ```
 Browser ──HTTPS──▶ öffentlicher Webserver ──Tunnel (z. B. WireGuard)──▶ nginx, Port 80 ──▶ API

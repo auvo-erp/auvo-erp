@@ -9,7 +9,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.101.0"
+__version__ = "0.102.0"
 MODULE_ID = "bestellungen"
 
 
@@ -18,7 +18,7 @@ class BestellungenModul(AuvoModule):
         id=MODULE_ID,
         name="Bestellungen",
         version=__version__,
-        core="==0.101.0",
+        core="==0.102.0",
         depends=["artikel"],
         author="AuVo ERP",
         description="Bestellungen an Lieferanten: Bedarf, Webshop-Liste, Mail mit PDF, "

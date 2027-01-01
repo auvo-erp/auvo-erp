@@ -11,7 +11,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.101.0"
+__version__ = "0.102.0"
 
 
 class RechnungenModul(AuvoModule):
@@ -19,7 +19,7 @@ class RechnungenModul(AuvoModule):
         id="rechnungen",
         name="Rechnungen",
         version=__version__,
-        core="==0.101.0",
+        core="==0.102.0",
         depends=["artikel", "auftraege"],
         # E-Rechnung ist seit 0.11 Teil der Rechnungen (Kern 0.36: Umzug beim Migrieren)
         replaces=["erechnung"],

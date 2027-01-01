@@ -1,0 +1,96 @@
+# Docker-Images bauen und im Probelauf testen (deploy/docker/rauchtest.py), auf PC- und
+# ARM-Rechnern. Für Pull Requests, die das Image betreffen können, nur als Prüfung; nach einem
+# Release (aufgerufen von release.yml) landen die getesteten Images in der GitHub-Registry.
+name: Docker
+
+on:
+  pull_request:
+    paths:
+      - deploy/docker/**
+      - deploy/production/nginx-headers.conf
+      - .github/workflows/docker.yml
+      - modules/rechnungen/scripts/kosit-install.sh
+      - uv.lock
+      - frontend/package-lock.json
+      - backend/alembic/**
+      - backend/src/auvo_erp/cli.py
+      - backend/src/auvo_erp/config.py
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}-${{ inputs.publish }}
+  cancel-in-progress: ${{ !inputs.publish }}
+
+env:
+  IMAGE: ghcr.io/auvo-erp/auvo-erp
+
+jobs:
+  image:
+    name: Image (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write  # nur beim Veröffentlichen genutzt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version
+        run: echo "VERSION=$(python3 scripts/release_notes.py version)" >> "$GITHUB_ENV"
+      - name: Bauen
+        run: |
+          docker build -f deploy/docker/Dockerfile -t "$IMAGE:$VERSION" .
+          docker build -f deploy/docker/Dockerfile --target kosit -t "$IMAGE-kosit:$VERSION" .
+          docker image ls
+      - name: Probelauf
+        run: python3 deploy/docker/rauchtest.py
+      - name: Veröffentlichen
+        if: inputs.publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for i in "$IMAGE" "$IMAGE-kosit"; do
+            docker tag "$i:$VERSION" "$i:$VERSION-${{ matrix.arch }}"
+            docker push "$i:$VERSION-${{ matrix.arch }}"
+          done
+
+  publish:
+    name: Veröffentlichen
+    if: inputs.publish
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Erst wenn beide Bauarten den Probelauf bestanden haben, gibt es die Version für alle
+      - name: Gemeinsame Version und latest
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          version="$(python3 scripts/release_notes.py version)"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for i in "$IMAGE" "$IMAGE-kosit"; do
+            docker buildx imagetools create -t "$i:$version" -t "$i:latest" \
+              "$i:$version-amd64" "$i:$version-arm64"
+          done

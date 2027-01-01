@@ -1,13 +1,13 @@
 [project]
 name = "auvo-erp-rechnungen"
-version = "0.101.0"
+version = "0.102.0"
 description = "Rechnungen für AuVo ERP: Festschreiben (GoBD), Abschläge, Storno, Zahlungen, Versand, Mahnwesen, E-Rechnung (ZUGFeRD, XRechnung)"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [
-    "auvo-erp-core==0.101.0",
-    "auvo-erp-artikel==0.101.0",
-    "auvo-erp-auftraege==0.101.0",
+    "auvo-erp-core==0.102.0",
+    "auvo-erp-artikel==0.102.0",
+    "auvo-erp-auftraege==0.102.0",
     # E-Rechnung (seit 0.11): nur PDF/A-3-Einbettung und Schema-Prüfung (BSD); das XML
     # erzeugt das Modul selbst
     "factur-x>=3.8",
