@@ -141,7 +141,7 @@ Zurückspielen, auch auf einem neuen Rechner. Dort zuerst wie oben starten, ohne
 Sicherung nach `sicherungen` kopieren (`sudo chown -R 10001:10001 sicherungen`):
 
 ```bash
-docker compose stop web api worker portal
+docker compose stop web api worker portal maintenance
 docker compose run --rm --no-deps maintenance restore 2027-01-31_023000
 docker compose up -d
 ```

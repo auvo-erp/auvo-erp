@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-portal"
-version = "0.102.0"
+version = "0.102.1"
 description = "Kundenportal für AuVo ERP: Kunden öffnen einen Vorgang über einen Link und antworten, z. B. Druckfreigabe"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.102.0"]
+dependencies = ["auvo-erp-core==0.102.1"]
 
 [project.entry-points."auvo_erp.modules"]
 portal = "auvo_erp_portal:PortalModul"

@@ -160,7 +160,12 @@ def run() -> None:
     check("App sieht nur ihre Schlüssel", "verwaltung" not in who and "datenbank" not in who, who)
     check("Dateisystem schreibgeschützt", "Read-only" in who, who)
 
-    compose("exec", "-T", "maintenance", "auvo-start", "backup")
+    # Zwei zugleich, dazu vielleicht noch die nächtliche: sie warten aufeinander
+    both = "auvo-start backup & auvo-start backup & wait -n && wait -n"
+    compose("exec", "-T", "maintenance", "bash", "-c", both)
+    dumps = compose("exec", "-T", "maintenance", "sh", "-c", "ls /sicherungen/20*/auvo_erp.dump")
+    good = len(dumps.split()) == len(backups()) >= 2
+    check("gleichzeitige Sicherungen bleiben getrennt", good, dumps)
     saved = backups()[-1]
     compose("exec", "-T", "maintenance", "auvo-erp", "purge")
     check("Sicherung und Aufräumen", True)
@@ -170,7 +175,7 @@ def run() -> None:
         "run", "--rm", "--no-deps", "-T", "maintenance", "restore", saved, "--ja", ok=False
     )
     check("Wiederherstellen nur bei angehaltener App", "läuft noch" in out, out)
-    compose("stop", "web", "api", "worker", "portal")
+    compose("stop", "web", "api", "worker", "portal", "maintenance")
     compose("run", "--rm", "--no-deps", "-T", "maintenance", "restore", saved, "--ja")
     compose("up", "-d")
     wait_ready()
@@ -179,12 +184,15 @@ def run() -> None:
     check("Stand der Sicherung, Anmeldung gilt weiter", name == "Testbetrieb", name)
 
     # Update: eine ältere Version in der Datenbank löst eine Sicherung aus, eine neuere stoppt
-    before = len(backups())
+    before = set(backups())
     sql("UPDATE auvo_docker.stand SET version = '0.0.1'")
     compose("down")
     compose("up", "-d")
     wait_ready()
-    check("Sicherung vor dem Update", len(backups()) == before + 1, backups())
+    # Die Meldung zählt, nicht die Anzahl: die nächtliche Sicherung kann dazukommen
+    log = compose("logs", "migrate")
+    good = "Sichern vor dem Update von 0.0.1" in log and "Sicherung geprüft" in log
+    check("Sicherung vor dem Update", good and set(backups()) > before, log)
     check("Version vermerkt", sql("SELECT version FROM auvo_docker.stand").strip() == VERSION)
     sql("UPDATE auvo_docker.stand SET version = '999.0.0'")
     compose("down")

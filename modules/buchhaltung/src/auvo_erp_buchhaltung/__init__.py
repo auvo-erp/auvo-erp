@@ -15,7 +15,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.102.0"
+__version__ = "0.102.1"
 MODULE_ID = "buchhaltung"
 
 
@@ -24,7 +24,7 @@ class BuchhaltungModul(AuvoModule):
         id=MODULE_ID,
         name="Buchhaltung",
         version=__version__,
-        core="==0.102.0",
+        core="==0.102.1",
         author="AuVo ERP",
         description="Kontenrahmen SKR03, Einnahmenüberschussrechnung und Umsatzsteuer-Voranmeldung",
         # Konten und EÜR zusammengelegt; Rechte werden zu buchhaltung.konten.* und
