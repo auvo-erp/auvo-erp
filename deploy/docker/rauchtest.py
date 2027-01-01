@@ -140,7 +140,7 @@ def run() -> None:
     }
     status, body = call("PUT", "/api/company", company)
     check("Firmendaten speichern", status == 200, body)
-    status, pdf = call("POST", "/api/document-kinds/rechnung/preview")
+    status, pdf = call("POST", "/api/document-kinds/rechnungen.rechnung/preview")
     check("Rechnung als PDF", status == 200 and pdf.startswith(b"%PDF"), pdf[:300])
     for fmt in ("zugferd", "xrechnung"):
         status, body = call("POST", "/api/rechnungen/einvoice/sample", {"format": fmt})
