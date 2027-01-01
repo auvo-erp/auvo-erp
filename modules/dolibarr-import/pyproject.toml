@@ -1,13 +1,13 @@
 [project]
 name = "auvo-erp-dolibarr-import"
-version = "0.100.1"
+version = "0.101.0"
 description = "Dolibarr-Import für AuVo ERP: Kunden, Ansprechpartner, Zusatzfelder, Artikel und Rechnungen übernehmen"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [
-    "auvo-erp-core==0.100.1",
-    "auvo-erp-artikel==0.100.1",
-    "auvo-erp-rechnungen==0.100.1",
+    "auvo-erp-core==0.101.0",
+    "auvo-erp-artikel==0.101.0",
+    "auvo-erp-rechnungen==0.101.0",
     "pymysql>=1.1,<2",
 ]
 

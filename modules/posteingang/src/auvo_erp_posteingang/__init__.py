@@ -11,7 +11,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.100.1"
+__version__ = "0.101.0"
 
 
 class PosteingangModul(AuvoModule):
@@ -19,7 +19,7 @@ class PosteingangModul(AuvoModule):
         id="posteingang",
         name="Posteingang",
         version=__version__,
-        core="==0.100.1",
+        core="==0.101.0",
         author="AuVo ERP",
         description="Persönliches Postfach je Benutzer über JMAP oder IMAP; Mails Kunden und "
         "Lieferanten in der Kundenakte anzeigen",

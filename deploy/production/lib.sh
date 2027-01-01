@@ -32,13 +32,32 @@ as_dev() {
     PATH="$DEV_PATH" XDG_RUNTIME_DIR="/run/user/$(id -u "$DEV")" "$@"
 }
 
-# Version aus dem Repository nach $BASE/releases bauen; setzt RELEASE
+# Stand aus dem Repository bestimmen; setzt REF. Ohne Angabe das neueste Release, `main` ist der
+# Stand auf GitHub (nicht der lokale Branch), sonst Commit oder Tag.
+resolve_ref() {
+  as_dev git -C "$SRC" fetch -q --force --tags origin || die "git fetch fehlgeschlagen"
+  case "${1:-}" in
+    main) REF=origin/main ;;
+    "")
+      REF="$(as_dev git -C "$SRC" for-each-ref --count=1 --sort=-version:refname \
+        --merged=origin/main --format='%(refname:short)' 'refs/tags/v[0-9]*')"
+      [[ -n "$REF" ]] || { echo "Noch kein Release vorhanden, nehme main."; REF=origin/main; }
+      ;;
+    *) REF="$1" ;;
+  esac
+}
+version_at() {
+  as_dev git -C "$SRC" show "$1:pyproject.toml" | sed -n 's/^version = "\(.*\)"/\1/p'
+}
+# Ist Version $1 neuer als $2?
+newer() { [[ "$1" != "$2" && "$(printf '%s\n' "$1" "$2" | sort -V | tail -n 1)" == "$1" ]]; }
+
+# Version aus dem Repository nach $BASE/releases bauen (vorher resolve_ref); setzt RELEASE
 build_release() {
   local ref="$1" commit version
-  as_dev git -C "$SRC" fetch -q origin || die "git fetch fehlgeschlagen"
   commit="$(as_dev git -C "$SRC" rev-parse --verify -q --short=10 "$ref^{commit}")" \
     || die "Stand '$ref' nicht gefunden"
-  version="$(as_dev git -C "$SRC" show "$commit:pyproject.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)"
+  version="$(version_at "$commit")"
   RELEASE="$BASE/releases/$version-$commit"
   if [[ -f "$RELEASE/.fertig" ]]; then
     echo "Version $version ($commit) ist schon gebaut."

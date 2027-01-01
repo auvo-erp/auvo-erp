@@ -1,6 +1,6 @@
 [project]
 name = "auvo-erp-core"
-version = "0.100.1"
+version = "0.101.0"
 description = "AuVo ERP – modularer Kern (CRM/ERP für kleine Unternehmen)"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.100.1"
+__version__ = "0.101.0"
 
 
 class ProduktionModul(AuvoModule):
@@ -21,7 +21,7 @@ class ProduktionModul(AuvoModule):
         id="produktion",
         name="Produktion",
         version=__version__,
-        core="==0.100.1",
+        core="==0.101.0",
         depends=["artikel", "lager"],
         author="AuVo ERP",
         description="Stücklisten, Produktionsaufträge und Fertigmeldung: Rohmaterial und "

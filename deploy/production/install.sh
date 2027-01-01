@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # AuVo ERP für den Betrieb einrichten. Einmal im eigenen Terminal starten, wiederholbar:
 #
-#   sudo deploy/production/install.sh --domain erp.example.com --proxy 10.0.0.1 [--ref origin/main]
+#   sudo deploy/production/install.sh --domain erp.example.com --proxy 10.0.0.1 [--ref main]
 #
 #   --domain  öffentliche Adresse (HTTPS endet auf dem öffentlichen Webserver davor)
 #   --proxy   Absender-Adresse, mit der dessen Anfragen hier ankommen (mehrfach möglich)
 #   --portal-domain  eigene Adresse des Kundenportals (freiwillig), z. B. kunden.example.com
-#   --ref     Stand aus dem Repository, Standard: main auf GitHub
+#   --ref     Stand aus dem Repository, Standard: neuestes Release, `main` für den Stand auf GitHub
 #
 # Beim erneuten Aufruf gelten für weggelassene Angaben die bisherigen Werte. Das Portal nachrüsten:
 #   sudo deploy/production/install.sh --portal-domain kunden.example.com
@@ -18,7 +18,7 @@ set -euo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"
 source "$HERE/lib.sh"
 SRC="$(readlink -f "$HERE/../..")"
-REF=origin/main DOMAIN="" PROXIES="" PORTAL_DOMAIN=""
+REF="" DOMAIN="" PROXIES="" PORTAL_DOMAIN=""
 while [[ $# -gt 0 ]]; do
   [[ $# -ge 2 ]] || die "Wert fehlt nach $1"
   case "$1" in
@@ -56,6 +56,7 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends nginx curl
 
 step "Version bauen (dauert ein paar Minuten, die App läuft weiter)"
+resolve_ref "$REF"
 build_release "$REF"
 [[ -f "$RELEASE/deploy/production/lib.sh" ]] || die "Stand '$REF' enthält das Betriebs-Setup noch nicht"
 

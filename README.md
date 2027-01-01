@@ -46,7 +46,8 @@ Module von Dritten bindet derselbe Mechanismus ein (Entry Points, siehe
 - **Modulplattform:** Migrationen je Modul, Einstellungen, Hintergrundaufgaben, Aufräumen nach
   Fristen, Karten und Tabs auf Seiten anderer Module, Module zusammenlegen.
 
-Alle Änderungen je Version: [`CHANGELOG.md`](CHANGELOG.md).
+Alle Änderungen je Version: [`CHANGELOG.md`](CHANGELOG.md) und
+[Releases](https://github.com/auvo-erp/auvo-erp/releases).
 
 ## Module
 
