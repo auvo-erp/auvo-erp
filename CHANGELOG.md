@@ -4,6 +4,13 @@ Neueste Version oben. Versionen 0.x: neue Funktion = Minor, Fehlerbehebung = Pat
 haben Kern und Module eine gemeinsame Version. Bis 0.40 betreffen die Einträge nur den Kern; die
 Geschichte der Module bis dahin steht in `modules/<modul>/CHANGELOG.md`.
 
+## 0.102.1 – Docker: Sicherungen
+
+- Docker: Eine Sicherung gilt nicht mehr als unvollständig, wenn währenddessen zum ersten Mal Daten einer Art entstehen,
+  z. B. bei der ersten Anmeldung. Beim Zurückspielen wird auch die nächtliche Pflege angehalten (`docs/docker.md`).
+
+Das erste veröffentlichte Docker-Image ist 0.102.1, für 0.102.0 gibt es keines.
+
 ## 0.102.0 – Docker
 
 - AuVo ERP gibt es jetzt als Docker-Image, für PCs und ARM-Rechner. `compose.yaml` startet alles Nötige: Datenbank, App,

@@ -90,24 +90,26 @@ backup() {
   target="$BACKUPS/$(date +%Y-%m-%d_%H%M%S)"
   rm -rf "$tmp"
   mkdir "$tmp"
+  filled="SELECT c.oid::regclass::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r' AND n.nspname = 'public'
+    AND (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM (SELECT 1 FROM %s LIMIT 1) x',
+         c.oid::regclass), false, true, '')))[1]::text::int > 0 ORDER BY 1"
+  sql -d "$DB" -Atc "$filled" | sort >"$tmp/.vorher"
   admin pg_dump -Fc "$DB" >"$tmp/$DB.dump"
   grep '^AUVO_SECRET_KEY=' "$APP_KEYS/app.env" >"$tmp/schluessel.env"
   sql -d postgres -c "DROP DATABASE IF EXISTS $check"
   sql -d postgres -c "CREATE DATABASE $check TEMPLATE template0"
   sql -d postgres -c "REVOKE CONNECT, TEMPORARY ON DATABASE $check FROM PUBLIC"
   admin pg_restore --exit-on-error -d "$check" <"$tmp/$DB.dump"
-  filled="SELECT c.oid::regclass::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE c.relkind = 'r' AND n.nspname = 'public'
-    AND (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM (SELECT 1 FROM %s LIMIT 1) x',
-         c.oid::regclass), false, true, '')))[1]::text::int > 0 ORDER BY 1"
-  sql -d "$DB" -Atc "$filled" | sort >"$tmp/.app"
+  sql -d "$DB" -Atc "$filled" | sort >"$tmp/.nachher"
   sql -d "$check" -Atc "$filled" | sort >"$tmp/.probe"
   sql -d postgres -c "DROP DATABASE $check"
   [[ -s "$tmp/.probe" ]] || die "Probe-Wiederherstellung ist leer"
-  missing="$(comm -23 "$tmp/.app" "$tmp/.probe")"
+  # Die App läuft weiter: nur Tabellen vergleichen, die vorher und nachher Daten hatten
+  missing="$(comm -12 "$tmp/.vorher" "$tmp/.nachher" | comm -23 - "$tmp/.probe")"
   [[ -z "$missing" ]] || die "in der Sicherung fehlen Daten: $missing"
   tables="$(wc -l <"$tmp/.probe")"
-  rm -f "$tmp/.app" "$tmp/.probe"
+  rm -f "$tmp/.vorher" "$tmp/.nachher" "$tmp/.probe"
   mv "$tmp" "$target"
   find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '20*' -mtime +14 -exec rm -rf {} +
   echo "Sicherung geprüft ($tables Tabellen mit Daten): ${target##*/}, $(du -sh "$target" | cut -f1)"
@@ -123,7 +125,7 @@ restore() {
   }
   load_env
   [[ "$(sql -d postgres -Atc "SELECT count(*) FROM pg_stat_activity WHERE usename = 'auvo_app'")" == 0 ]] \
-    || die "AuVo ERP läuft noch, zuerst: docker compose stop web api worker portal"
+    || die "AuVo ERP läuft noch, zuerst: docker compose stop web api worker portal maintenance"
   if [[ "${2:-}" != --ja ]]; then
     read -r -p "Alle jetzigen Daten durch die Sicherung $1 ersetzen? [ja/NEIN] " answer
     [[ "$answer" == ja ]] || die "abgebrochen"

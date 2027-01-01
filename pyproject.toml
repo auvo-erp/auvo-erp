@@ -4,30 +4,30 @@
 
 [project]
 name = "auvo-erp"
-version = "0.102.0"
+version = "0.102.1"
 description = "AuVo ERP: modulares Open-Source-ERP/CRM für kleine Unternehmen in Deutschland"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [
-    "auvo-erp-core==0.102.0",
-    "auvo-erp-artikel==0.102.0",
-    "auvo-erp-angebote==0.102.0",
-    "auvo-erp-auftraege==0.102.0",
-    "auvo-erp-rechnungen==0.102.0",
-    "auvo-erp-eingangsrechnungen==0.102.0",
-    "auvo-erp-bank==0.102.0",
-    "auvo-erp-lager==0.102.0",
-    "auvo-erp-buchhaltung==0.102.0",
-    "auvo-erp-dolibarr-import==0.102.0",
-    "auvo-erp-posteingang==0.102.0",
-    "auvo-erp-produktion==0.102.0",
-    "auvo-erp-shop==0.102.0",
-    "auvo-erp-aufgaben==0.102.0",
-    "auvo-erp-portal==0.102.0",
-    "auvo-erp-bestellungen==0.102.0",
-    "auvo-erp-zeiten==0.102.0",
-    "auvo-erp-maerkte==0.102.0",
+    "auvo-erp-core==0.102.1",
+    "auvo-erp-artikel==0.102.1",
+    "auvo-erp-angebote==0.102.1",
+    "auvo-erp-auftraege==0.102.1",
+    "auvo-erp-rechnungen==0.102.1",
+    "auvo-erp-eingangsrechnungen==0.102.1",
+    "auvo-erp-bank==0.102.1",
+    "auvo-erp-lager==0.102.1",
+    "auvo-erp-buchhaltung==0.102.1",
+    "auvo-erp-dolibarr-import==0.102.1",
+    "auvo-erp-posteingang==0.102.1",
+    "auvo-erp-produktion==0.102.1",
+    "auvo-erp-shop==0.102.1",
+    "auvo-erp-aufgaben==0.102.1",
+    "auvo-erp-portal==0.102.1",
+    "auvo-erp-bestellungen==0.102.1",
+    "auvo-erp-zeiten==0.102.1",
+    "auvo-erp-maerkte==0.102.1",
 ]
 
 [dependency-groups]

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.102.0"
+__version__ = "0.102.1"
 MODULE_ID = "zeiten"
 
 
@@ -17,7 +17,7 @@ class ZeitenModul(AuvoModule):
         id=MODULE_ID,
         name="Zeiten",
         version=__version__,
-        core="==0.102.0",
+        core="==0.102.1",
         author="AuVo ERP",
         description="Zeiterfassung mit Stoppuhr zu Aufträgen und Kunden, Gewinn je Auftrag "
         "und Auswertung",
