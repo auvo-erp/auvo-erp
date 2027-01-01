@@ -166,10 +166,12 @@ def run() -> None:
     check("Sicherung und Aufräumen", True)
     company["company_name"] = "Nach der Sicherung"
     call("PUT", "/api/company", company)
-    out = compose("run", "--rm", "-T", "maintenance", "restore", saved, "--ja", ok=False)
+    out = compose(
+        "run", "--rm", "--no-deps", "-T", "maintenance", "restore", saved, "--ja", ok=False
+    )
     check("Wiederherstellen nur bei angehaltener App", "läuft noch" in out, out)
     compose("stop", "web", "api", "worker", "portal")
-    compose("run", "--rm", "-T", "maintenance", "restore", saved, "--ja")
+    compose("run", "--rm", "--no-deps", "-T", "maintenance", "restore", saved, "--ja")
     compose("up", "-d")
     wait_ready()
     status, body = call("GET", "/api/company")
@@ -189,6 +191,12 @@ def run() -> None:
     out = compose("up", "-d", ok=False) + compose("logs", "migrate")
     check("ältere Version startet nicht", "dieses Image ist älter" in out, out)
     check("App bleibt aus", call("GET", "/api/health")[0] == 0)
+
+    # Nach einem gescheiterten Update führt die Sicherung zurück zum alten Stand
+    compose("run", "--rm", "--no-deps", "-T", "maintenance", "restore", saved, "--ja")
+    compose("up", "-d")
+    wait_ready()
+    check("Zurück nach gescheitertem Update", call("GET", "/api/company")[0] == 200)
 
     # Fehlen die Schlüssel zu einer vorhandenen Datenbank, entstehen keine neuen
     compose("down")

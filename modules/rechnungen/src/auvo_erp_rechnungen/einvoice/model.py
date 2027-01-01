@@ -330,9 +330,7 @@ def precheck(inp: Inputs, fmt: str) -> list[str]:
             errors.append(f"XRechnung: Leitweg-ID „{lw}“ ist ungültig (Aufbau oder Prüfziffer)")
         contact = seller_contact(inp)
         if not contact.name:
-            errors.append(
-                "XRechnung: Ansprechpartner fehlt (Einstellungen → Module → Rechnungen)"
-            )
+            errors.append("XRechnung: Ansprechpartner fehlt (Einstellungen → Module → Rechnungen)")
         if not re.search(r"([0-9].*){3,}", contact.phone):
             errors.append("XRechnung: Telefonnummer des Ansprechpartners fehlt")
         if not re.fullmatch(r"[^@\s]+@([^@.\s]+\.)+[^@.\s]+", contact.email):

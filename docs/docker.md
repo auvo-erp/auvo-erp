@@ -142,7 +142,7 @@ Sicherung nach `sicherungen` kopieren (`sudo chown -R 10001:10001 sicherungen`):
 
 ```bash
 docker compose stop web api worker portal
-docker compose run --rm maintenance restore 2027-01-31_023000
+docker compose run --rm --no-deps maintenance restore 2027-01-31_023000
 docker compose up -d
 ```
 
