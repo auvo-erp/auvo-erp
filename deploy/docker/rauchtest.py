@@ -112,9 +112,9 @@ def run() -> None:
         "Beschreibung der Schnittstelle gesperrt", b"openapi" not in call("GET", "/openapi.json")[1]
     )
 
-    admin = ("auvo-erp", "user", "create-admin", "test@example.com", "Test", "--password-stdin")
+    admin = ("auvo-erp", "user", "create-admin", "erika@example.com", "Test", "--password-stdin")
     compose("exec", "-T", "api", *admin, text=PASSWORD + "\n")
-    login = {"email": "test@example.com", "password": PASSWORD}
+    login = {"email": "erika@example.com", "password": PASSWORD}
     status, body = call("POST", "/api/auth/login", login)
     check("Anmeldung", status == 200, body)
     secret = json.loads(call("POST", "/api/auth/mfa/setup")[1])["secret"]
@@ -131,7 +131,7 @@ def run() -> None:
         "street": "Beispielweg 1",
         "postal_code": "10115",
         "city": "Berlin",
-        "email": "test@example.com",
+        "email": "erika@example.com",
         "phone": "030 1234567",
         "managers": "Erika Muster",
         "tax_number": "21/815/08150",
@@ -205,3 +205,8 @@ with tempfile.TemporaryDirectory(prefix="auvo-rauchtest-", ignore_cleanup_errors
         sys.exit(1)
     finally:
         compose("down", "-v", ok=False)
+        # Die Sicherungen gehören dem Benutzer im Container, nur root darf sie löschen
+        clean = ["docker", "run", "--rm", "-u", "0:0", "-v", f"{work}:/probelauf"]
+        image = f"ghcr.io/auvo-erp/auvo-erp:{VERSION}"
+        rm = ["--entrypoint", "rm", image, "-rf", "/probelauf/sicherungen"]
+        subprocess.run([*clean, *rm], check=False)
