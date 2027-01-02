@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
-import httpx2
+import httpx
 
 from .papers import Booking, iban, pdf, statement
 
@@ -173,7 +173,7 @@ def euro(value: Any) -> Decimal:
 
 
 class Story:
-    def __init__(self, client: httpx2.AsyncClient, today: date) -> None:
+    def __init__(self, client: httpx.AsyncClient, today: date) -> None:
         self.client = client
         self.today = today
         self.ids: dict[str, str] = {}  # Schlüssel → ID
@@ -616,7 +616,7 @@ class Story:
             await self.post(f"/bank/lines/{line['id']}/other", data)
 
 
-async def tell(client: httpx2.AsyncClient, today: date, say: Callable[[str], None]) -> None:
+async def tell(client: httpx.AsyncClient, today: date, say: Callable[[str], None]) -> None:
     """Alles anlegen. `client` ist als Administrator angemeldet."""
     s = Story(client, today)
     say("Firma, Kunden, Lieferanten und Artikel")

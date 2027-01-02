@@ -2,7 +2,7 @@
 
 from datetime import date
 
-import httpx2
+import httpx
 from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -63,10 +63,10 @@ async def fill(
         await grant_admin(session, tenant_id, user.id)
         await session.commit()
 
-    transport = httpx2.ASGITransport(app=app, client=("127.0.0.1", 0))
+    transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 0))
     async with (
         app.router.lifespan_context(app),
-        httpx2.AsyncClient(
+        httpx.AsyncClient(
             transport=transport,
             base_url="https://localhost",
             headers={CSRF_HEADER: CSRF_VALUE},
