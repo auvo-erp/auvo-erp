@@ -131,7 +131,7 @@ jobs:
       # Diese Tests des Kerns prüfen die installierten Module (Schnittstellen, Zugriffsregeln)
       - name: Tests des Kerns für Module
         if: steps.umfang.outputs.umfang == 'module'
-        run: uv run --no-sync pytest -q tests/test_modulgrenzen.py tests/test_modulplattform.py tests/test_sicherheit.py
+        run: uv run --no-sync pytest -q tests/test_modulgrenzen.py tests/test_modulplattform.py tests/test_sicherheit.py tests/test_demo.py
       # Je Modul ein eigener Lauf (eigene conftest.py, eigene Fixtures)
       - name: Tests der Module
         if: steps.umfang.outputs.umfang != 'nichts'

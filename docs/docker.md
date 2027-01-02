@@ -5,6 +5,32 @@ Docker Desktop. Ohne Docker: [`betrieb.md`](betrieb.md).
 
 Voraussetzungen: Docker mit Compose ab Version 2.24, mindestens 4 GB Arbeitsspeicher empfohlen.
 
+## Mit Beispieldaten ausprobieren
+
+Eine erfundene Tischlerei mit Kunden, Artikeln, Lager, Angeboten, Aufträgen, Rechnungen, Eingangsrechnungen und
+Kontoauszug, mit Daten passend zum heutigen Tag:
+
+```bash
+curl -fsSLO https://github.com/auvo-erp/auvo-erp/releases/latest/download/compose.demo.yaml
+docker compose -f compose.demo.yaml up -d
+```
+
+Der erste Start dauert einige Minuten. Danach <http://localhost:8085> öffnen, der Zugang steht auf der Anmeldeseite.
+Einige Bankbuchungen sind noch offen, eine Rechnung ist überfällig und ein Artikel unter dem Mindestbestand.
+
+**Nicht für echte Daten:** Das Passwort ist öffentlich bekannt, und Zwei-Faktor ist hier keine Pflicht. Deshalb ist die
+Seite nur auf diesem Rechner erreichbar. Mails werden nicht versendet, und die Container haben keinen Weg ins Internet,
+also auch nicht zu Bank, Shop oder Versand. Ein echter Betrieb auf demselben Rechner bleibt unberührt, die
+Beispieldaten haben eine eigene Datenbank.
+
+Alles wieder entfernen:
+
+```bash
+docker compose -f compose.demo.yaml down -v
+```
+
+Belegt schon etwas anderes den Port 8085, vor beide Befehle `AUVO_DEMO_PORT=8095` setzen.
+
 ## Starten
 
 ```bash
@@ -114,7 +140,7 @@ docker compose up -d
 ```
 
 `down` hält die alte Version an, bevor sich die Datenbank ändert; die Daten bleiben erhalten. **Nie
-`docker compose down -v` verwenden, das löscht alle Daten.** Vor dem Update sichert AuVo ERP von selbst. Scheitert es,
+`docker compose down -v` verwenden, das löscht alle Daten** (nur bei den Beispieldaten ist das gewollt). Vor dem Update sichert AuVo ERP von selbst. Scheitert es,
 startet die App nicht; warum, zeigt `docker compose logs migrate`.
 
 Steht in den Hinweisen zum Release, dass sich `compose.yaml` geändert hat, auch diese neu herunterladen.

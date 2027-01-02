@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { useLogin, useMe } from "../../api/auth";
+import { DemoLogin } from "../../components/DemoNotice";
 import { Button, Checkbox, ErrorBox, Field, Input } from "../../components/form";
 import { AuthShell } from "./AuthShell";
 
@@ -30,6 +31,12 @@ export function Login() {
 
   return (
     <AuthShell title="Anmelden">
+      <DemoLogin
+        onUse={(e, p) => {
+          setEmail(e);
+          setPassword(p);
+        }}
+      />
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <ErrorBox message={login.error?.message ?? state?.notice} />
         <Field label="E-Mail">

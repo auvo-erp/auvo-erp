@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 
-from .. import __version__
+from .. import __version__, demo
 from ..access.deps import require
 from ..access.registry import has_permission
 from ..auth.deps import Auth
@@ -30,10 +30,17 @@ log = logging.getLogger(__name__)
 router = APIRouter(tags=["System"])
 
 
+class DemoLogin(BaseModel):
+    email: str = demo.EMAIL
+    password: str = demo.PASSWORD
+
+
 class Health(BaseModel):
     status: str
     version: str
     database: str
+    # Zugang zu den Beispieldaten (seit 0.103), sonst null; die Oberfläche zeigt dann den Hinweis
+    demo: DemoLogin | None = None
 
 
 class ModuleInfo(BaseModel):
@@ -139,7 +146,12 @@ async def health(request: Request) -> Health:
         # Ursache ins Server-Log, nicht in die Antwort (keine internen Details nach außen)
         log.warning("Datenbank nicht erreichbar: %s: %s", type(exc).__name__, exc)
         db = "nicht erreichbar"
-    return Health(status="ok" if db == "ok" else "eingeschränkt", version=__version__, database=db)
+    return Health(
+        status="ok" if db == "ok" else "eingeschränkt",
+        version=__version__,
+        database=db,
+        demo=DemoLogin() if request.app.state.settings.demo else None,
+    )
 
 
 @router.get("/modules", response_model=list[ModuleInfo], dependencies=[require("system.modules")])

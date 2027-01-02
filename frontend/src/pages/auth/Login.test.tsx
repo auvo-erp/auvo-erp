@@ -49,4 +49,25 @@ describe("Login", () => {
     await user.click(screen.getByRole("button", { name: "Anmelden" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/anmelden/code"));
   });
+
+  it("trägt den Zugang zu den Beispieldaten ein", async () => {
+    mockApi({
+      "GET /api/auth/me": () => [401, { detail: "Nicht angemeldet" }],
+      "GET /api/health": () => [
+        200,
+        {
+          status: "ok",
+          version: "1",
+          database: "ok",
+          demo: { email: "demo@example.com", password: "Beispiel-Tischlerei" },
+        },
+      ],
+    });
+    renderPage(<Login />, { path: "/anmelden" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Zugang eintragen" }));
+    expect(screen.getByLabelText("E-Mail")).toHaveValue("demo@example.com");
+    expect(screen.getByLabelText("Passwort")).toHaveValue("Beispiel-Tischlerei");
+    expect(screen.getByRole("button", { name: "Anmelden" })).toBeEnabled();
+  });
 });

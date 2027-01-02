@@ -4,6 +4,16 @@ Neueste Version oben. Versionen 0.x: neue Funktion = Minor, Fehlerbehebung = Pat
 haben Kern und Module eine gemeinsame Version. Bis 0.40 betreffen die Einträge nur den Kern; die
 Geschichte der Module bis dahin steht in `modules/<modul>/CHANGELOG.md`.
 
+## 0.103.0 – Beispieldaten
+
+- AuVo ERP lässt sich mit Beispieldaten ausprobieren: `compose.demo.yaml` startet eine erfundene Tischlerei mit Kunden,
+  Artikeln, Lager, Angeboten, Aufträgen, Rechnungen, Eingangsrechnungen und Kontoauszug, mit Daten passend zum heutigen
+  Tag. Anleitung: `docs/docker.md`.
+- Die Beispieldaten liegen immer in einer eigenen Datenbank, nie neben echten Daten. Jede Seite trägt den Hinweis
+  „Beispieldaten“, den Zugang zeigt die Anmeldeseite.
+- Mails werden damit nicht versendet, Zwei-Faktor ist keine Pflicht. Die Container haben keinen Weg ins Internet, also auch
+  nicht zu Bank, Shop oder Versand.
+
 ## 0.102.1 – Docker: Sicherungen
 
 - Docker: Eine Sicherung gilt nicht mehr als unvollständig, wenn währenddessen zum ersten Mal Daten einer Art entstehen,

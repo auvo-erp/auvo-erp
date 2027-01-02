@@ -238,6 +238,11 @@ async def load_attachments(
 async def smtp_send(
     settings: Settings, account: MailAccount, msg: EmailMessage, recipients: Sequence[str]
 ) -> None:
+    if settings.demo:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Mit den Beispieldaten werden keine Mails versendet",
+        )
     password = (
         decrypt_password(settings, account.password_encrypted)
         if account.password_encrypted

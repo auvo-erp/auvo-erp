@@ -5,7 +5,13 @@ import { http } from "./http";
 
 export { ApiError } from "./http";
 
-export type Health = { status: string; version: string; database: string };
+export type Health = {
+  status: string;
+  version: string;
+  database: string;
+  /** Zugang zu den Beispieldaten (seit 0.103), sonst null */
+  demo?: { email: string; password: string } | null;
+};
 
 export type ModuleStatus = "active" | "disabled" | "error";
 

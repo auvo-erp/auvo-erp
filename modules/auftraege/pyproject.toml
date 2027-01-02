@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-auftraege"
-version = "0.102.1"
+version = "0.103.0"
 description = "Aufträge für AuVo ERP: aus Angeboten, Auftragsbestätigung, Lieferschein, Status"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.102.1", "auvo-erp-artikel==0.102.1", "auvo-erp-angebote==0.102.1"]
+dependencies = ["auvo-erp-core==0.103.0", "auvo-erp-artikel==0.103.0", "auvo-erp-angebote==0.103.0"]
 
 [project.entry-points."auvo_erp.modules"]
 auftraege = "auvo_erp_auftraege:AuftraegeModul"

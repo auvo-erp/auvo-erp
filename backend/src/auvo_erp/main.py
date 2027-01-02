@@ -18,6 +18,7 @@ from .audit.api import router as audit_router
 from .auth import router as auth_router
 from .auth import users_router
 from .auth.deps import csrf_guard, current_auth
+from .auth.mfa import waive_mfa
 from .auth.mfa_api import router as mfa_router
 from .body_limit import BodyLimit
 from .config import Settings, get_settings
@@ -66,6 +67,7 @@ def create_app(
     settings: Settings | None = None, candidates: Iterable[Candidate] | None = None
 ) -> FastAPI:
     settings = settings or get_settings()
+    waive_mfa(settings.demo)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

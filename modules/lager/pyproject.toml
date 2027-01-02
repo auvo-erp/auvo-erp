@@ -1,10 +1,10 @@
 [project]
 name = "auvo-erp-lager"
-version = "0.102.1"
+version = "0.103.0"
 description = "Lager für AuVo ERP: Bestand, Wareneingang, Mindestbestand, Inventur"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
-dependencies = ["auvo-erp-core==0.102.1", "auvo-erp-artikel==0.102.1"]
+dependencies = ["auvo-erp-core==0.103.0", "auvo-erp-artikel==0.103.0"]
 
 [project.entry-points."auvo_erp.modules"]
 lager = "auvo_erp_lager:LagerModul"

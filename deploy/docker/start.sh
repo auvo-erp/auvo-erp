@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Startet die Dienste aus compose.yaml: setup, migrate, api, worker, portal, web, maintenance.
+# Startet die Dienste aus compose.yaml: setup, migrate, api, worker, portal, web, maintenance;
+# dazu demo aus compose.demo.yaml (Beispieldaten).
 # Von Hand: backup und restore (docs/docker.md).
 set -euo pipefail
 source /opt/auvo-erp/lib.sh
@@ -167,6 +168,15 @@ web() {
   exec nginx -c /tmp/nginx.conf -g 'daemon off;'
 }
 
+# Beispieldaten anlegen. Der Prüfdienst für E-Rechnungen braucht beim Start etwas länger
+demo() {
+  for _ in {1..60}; do
+    curl -s -o /dev/null --max-time 2 "${AUVO_ERECHNUNG_KOSIT_URL:-}" && break
+    sleep 1
+  done
+  exec auvo-erp demo-data
+}
+
 serve() { # Modul, Port – nur aus den internen Netzen erreichbar, dort setzt web X-Forwarded-For
   load_env
   exec "$PYTHON" -m uvicorn "$1:create_app" --factory --host 0.0.0.0 --port "$2" \
@@ -174,7 +184,7 @@ serve() { # Modul, Port – nur aus den internen Netzen erreichbar, dort setzt w
 }
 
 case "${1:-}" in
-  setup | migrate | backup | maintenance | web) "$1" ;;
+  setup | migrate | demo | backup | maintenance | web) "$1" ;;
   restore) shift; restore "$@" ;;
   api) serve auvo_erp.main 8000 ;;
   portal)

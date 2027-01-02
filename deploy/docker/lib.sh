@@ -4,6 +4,7 @@ ADMIN_KEYS=/schluessel/verwaltung    # Zugang der Eigentümerin, nur Migration u
 DB_KEYS=/schluessel/datenbank        # Passwort des Datenbankverwalters
 BACKUPS=/sicherungen
 DB=auvo_erp
+[[ -z "${AUVO_DEMO:-}" ]] || DB=auvo_erp_demo  # Beispieldaten (compose.demo.yaml), nie neben echten
 PYTHON=/opt/auvo-erp/.venv/bin/python
 
 die() { echo "Fehler: $*" >&2; exit 1; }
