@@ -44,7 +44,8 @@ jobs:
           python3 scripts/release_notes.py text > "$RUNNER_TEMP/text.md"
           gh release create "v$version" --target "$GITHUB_SHA" --title "$title" \
             --notes-file "$RUNNER_TEMP/text.md" \
-            deploy/docker/compose.yaml deploy/docker/beispiel.env
+            deploy/docker/compose.yaml deploy/docker/beispiel.env \
+            deploy/docker/compose.demo.yaml
       # Auch nach einem gescheiterten Bau: „Run workflow“ holt fehlende Images nach
       - name: Fehlen die Images dieser Version?
         id: images

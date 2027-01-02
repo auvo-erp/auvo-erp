@@ -73,7 +73,16 @@ Alle Änderungen je Version: [`CHANGELOG.md`](CHANGELOG.md) und
 
 ## Ausprobieren und betreiben
 
-Mit Docker, ohne Entwicklungsumgebung:
+Mit Docker und Beispieldaten, ohne etwas einzurichten:
+
+```bash
+curl -fsSLO https://github.com/auvo-erp/auvo-erp/releases/latest/download/compose.demo.yaml
+docker compose -f compose.demo.yaml up -d
+```
+
+Der erste Start dauert einige Minuten. Danach <http://localhost:8085> öffnen, der Zugang steht auf der Anmeldeseite.
+
+Mit eigenen, leeren Daten:
 
 ```bash
 mkdir auvo-erp && cd auvo-erp

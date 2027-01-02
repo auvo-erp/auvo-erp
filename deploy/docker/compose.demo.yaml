@@ -1,0 +1,131 @@
+# AuVo ERP mit Beispieldaten zum Ausprobieren, nicht für echte Daten. Mehr braucht es nicht:
+#   docker compose -f compose.demo.yaml up -d       dann http://localhost:8085 öffnen
+#   docker compose -f compose.demo.yaml down -v     alles wieder entfernen
+# Ohne Weg ins Internet: nur „web“ ist von außen erreichbar. Anleitung: docs/docker.md
+name: auvo-erp-demo
+
+x-auvo: &auvo
+  image: ghcr.io/auvo-erp/auvo-erp:${AUVO_DEMO_VERSION:-0.103.0}
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &env
+    AUVO_DEMO: "1"
+    AUVO_PUBLIC_URL: http://localhost:${AUVO_DEMO_PORT:-8085}
+    AUVO_ERECHNUNG_KOSIT_URL: http://kosit:8081
+
+x-app: &app
+  <<: *auvo
+  mem_limit: 2g
+  volumes: ["app-keys:/schluessel/app:ro"]
+  networks: [data]
+  depends_on:
+    demo: {condition: service_completed_successfully}
+
+services:
+  setup:
+    <<: *auvo
+    command: setup
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    volumes:
+      - app-keys:/schluessel/app
+      - admin-keys:/schluessel/verwaltung
+      - db-keys:/schluessel/datenbank
+      - db:/datenbank:ro
+      - backups:/sicherungen
+
+  db:
+    image: postgres:17-trixie
+    restart: unless-stopped
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /schluessel/datenbank/postgres
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale-provider=icu --icu-locale=de-DE
+      TZ: Europe/Berlin
+    volumes:
+      - db:/var/lib/postgresql/data
+      - db-keys:/schluessel/datenbank:ro
+    networks: [data]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *auvo
+    command: migrate
+    restart: "no"
+    volumes:
+      - app-keys:/schluessel/app
+      - admin-keys:/schluessel/verwaltung:ro
+      - db-keys:/schluessel/datenbank:ro
+      - backups:/sicherungen
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  # legt beim ersten Start die Beispieldaten an, danach prüft er nur
+  demo:
+    <<: *app
+    command: demo
+    restart: "no"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      kosit: {condition: service_started}
+
+  api:
+    <<: *app
+    command: api
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  worker:
+    <<: *app
+    command: worker
+
+  web:
+    <<: *auvo
+    command: web
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:${AUVO_DEMO_PORT:-8085}:8080"
+    networks: [data, front]
+    depends_on:
+      api: {condition: service_healthy}
+
+  kosit:
+    image: ghcr.io/auvo-erp/auvo-erp-kosit:${AUVO_DEMO_VERSION:-0.103.0}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    networks: [data]
+
+networks:
+  data:
+    internal: true
+  front:
+
+volumes:
+  db:
+  app-keys:
+  admin-keys:
+  db-keys:
+  backups:

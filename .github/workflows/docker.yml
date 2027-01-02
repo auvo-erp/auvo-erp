@@ -15,6 +15,7 @@ on:
       - backend/alembic/**
       - backend/src/auvo_erp/cli.py
       - backend/src/auvo_erp/config.py
+      - backend/src/auvo_erp/demo/**
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -59,6 +60,8 @@ jobs:
           docker image ls
       - name: Probelauf
         run: python3 deploy/docker/rauchtest.py
+      - name: Probelauf mit Beispieldaten
+        run: python3 deploy/docker/rauchtest_demo.py
       - name: Veröffentlichen
         if: inputs.publish
         env:

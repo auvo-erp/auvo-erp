@@ -10,7 +10,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.102.1"
+__version__ = "0.103.0"
 MODULE_ID = "aufgaben"
 
 
@@ -19,7 +19,7 @@ class AufgabenModul(AuvoModule):
         id=MODULE_ID,
         name="Aufgaben",
         version=__version__,
-        core="==0.102.1",
+        core="==0.103.0",
         author="AuVo ERP",
         description="Aufgaben und Wiedervorlagen, auch wiederkehrend, mit Bezug zu Kunde und "
         "Beleg; Angebote nachfassen",

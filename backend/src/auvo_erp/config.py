@@ -2,9 +2,13 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Self
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import make_url
+
+DEMO_SUFFIX = "_demo"
 
 
 class Settings(BaseSettings):
@@ -28,6 +32,9 @@ class Settings(BaseSettings):
     # Kommagetrennte Modul-IDs, die nicht geladen werden sollen, z. B. "lager,shop"
     disabled_modules: str = ""
     debug: bool = False
+    # Beispieldaten zum Ausprobieren (`auvo_erp.demo`, seit 0.103): keine Zwei-Faktor-Pflicht, kein
+    # Mailversand. Nur mit einer Datenbank, deren Name auf „_demo“ endet, nie mit echten Daten.
+    demo: bool = False
 
     # Anmeldung
     # Cookie nur über HTTPS (Browser erlauben es auch für http://localhost und 127.0.0.1)
@@ -76,6 +83,15 @@ class Settings(BaseSettings):
     # Audit-Log: Aufbewahrung (Aufräumen mit `auvo-erp audit purge`)
     audit_login_months: int = 12  # Anmeldungen und Sitzungen
     audit_change_years: int = 10  # Änderungen an Benutzern, Rechten und Daten
+
+    @model_validator(mode="after")
+    def _demo_database(self) -> Self:
+        for url in (self.database_url, self.owner_database_url) if self.demo else ():
+            if not (make_url(url).database or "").endswith(DEMO_SUFFIX):
+                raise ValueError(
+                    f"AUVO_DEMO geht nur mit einer Datenbank, deren Name auf {DEMO_SUFFIX} endet"
+                )
+        return self
 
     @property
     def disabled(self) -> set[str]:

@@ -200,9 +200,19 @@ MFA_PERMISSIONS = (
 # Start der App neu gefüllt
 MODULE_MFA_PERMISSIONS: set[str] = set()
 
+_waived = False  # Beispieldaten (`Settings.demo`): keine Pflicht, einrichten geht trotzdem
+
+
+def waive_mfa(waived: bool) -> None:
+    """Beim Erzeugen der App gesetzt, nur mit Beispieldaten."""
+    global _waived
+    _waived = waived
+
 
 def mfa_required(permissions: frozenset[str]) -> bool:
     """Pflicht für Administratoren und jedes Verwaltungsrecht (Kern und Module)."""
+    if _waived:
+        return False
     return ALL in permissions or any(
         has_permission(permissions, p) for p in (*MFA_PERMISSIONS, *MODULE_MFA_PERMISSIONS)
     )

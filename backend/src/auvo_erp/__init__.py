@@ -3,7 +3,7 @@
 import os
 import time
 
-__version__ = "0.102.1"
+__version__ = "0.103.0"
 
 # AuVo rechnet in deutscher Zeit, auch auf einem Server in UTC (seit 0.100.1): `TZ` gilt für
 # `date.today()` und `astimezone()`, `PGTZ` übernimmt libpq für jede Datenbankverbindung

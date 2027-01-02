@@ -8,7 +8,7 @@ from pathlib import Path
 
 from auvo_erp.modules import AuvoModule, ModuleContext, ModuleManifest
 
-__version__ = "0.102.1"
+__version__ = "0.103.0"
 
 
 class AuftraegeModul(AuvoModule):
@@ -16,7 +16,7 @@ class AuftraegeModul(AuvoModule):
         id="auftraege",
         name="Aufträge",
         version=__version__,
-        core="==0.102.1",
+        core="==0.103.0",
         depends=["artikel", "angebote"],
         author="AuVo ERP",
         description="Aufträge mit Positionen, Auftragsbestätigung, Lieferschein und Status",

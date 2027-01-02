@@ -279,6 +279,9 @@ def build_parser(module_commands: dict | None = None) -> argparse.ArgumentParser
     )
     p.set_defaults(global_fn=purge_all_cmd, owner=True)
     sub.add_parser(
+        "demo-data", help="Leere Datenbank mit Beispieldaten füllen (nur mit AUVO_DEMO=1)"
+    ).set_defaults(global_fn=demo_cmd)
+    sub.add_parser(
         "migrate", help="Datenbank von Kern und installierten Modulen auf den neuesten Stand"
     ).set_defaults(sync_fn=migrate_cmd)
     modules = sub.add_parser("modules", help="Module").add_subparsers(dest="action", required=True)
@@ -541,6 +544,18 @@ async def run_worker_cmd(sessionmaker, settings) -> None:
     await asyncio.gather(
         run_worker(sessionmaker, settings, stop), run_jobs_loop(sessionmaker, settings, stop)
     )
+
+
+async def demo_cmd(sessionmaker, settings) -> None:
+    from .demo import EMAIL, PASSWORD
+    from .demo.run import DemoError, fill
+
+    try:
+        new = await fill(sessionmaker, settings)
+    except DemoError as exc:
+        raise CliError(str(exc)) from exc
+    print("Beispieldaten angelegt." if new else "Die Beispieldaten sind schon da.")
+    print(f"Anmelden mit {EMAIL} und dem Passwort {PASSWORD}")
 
 
 async def mail_purge_cmd(sessionmaker, settings) -> None:

@@ -17,6 +17,7 @@ import { useLogout, useMe, useSwitchTenant } from "../api/auth";
 import { useHealth } from "../api/client";
 import { toggleFavorite, useFavorites, useSaveFavorites } from "../api/preferences";
 import { useSyncTheme, useTheme } from "../api/theme";
+import { DemoBar } from "./DemoNotice";
 import { GlobalSearch } from "./GlobalSearch";
 import { ModuleSlot } from "./ModuleSlot";
 import { activeArea, activeEntry, flatten, HOME, type NavEntry, resolveFavorites, useNavEntries } from "./navEntries";
@@ -60,6 +61,7 @@ export function Layout() {
       <AreaRail onSelect={() => collapse(false)} />
       {!collapsed && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col md:min-h-0">
+        <DemoBar />
         <Header collapsed={collapsed} onToggle={() => collapse(!collapsed)} />
         <main ref={mainRef} className="min-w-0 flex-1 p-5 md:min-h-0 md:overflow-y-auto md:px-6">
           <Outlet />
